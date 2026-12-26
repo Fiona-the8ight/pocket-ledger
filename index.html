@@ -31,8 +31,8 @@ header .row{gap:5px;flex-wrap:wrap}#mic{background:#d2efb7}
 <div class="buttons"><button id="dismiss" class="btn secondary">取消</button><button class="btn" id="commit">确认记账</button></div></dialog>
 <section class="page on" id="overview"><details class="card help" id="install"><summary>将小账本添加到 iPhone 主屏幕</summary>在 Safari 点分享 → 添加到主屏幕 → 添加。首次从主屏幕联网打开，去设置确认离线资源已准备，再开始记账。两个入口的数据可能独立。</details><div class="row"><div><div class="eyebrow">收支概览</div><h2 style="margin:4px 0 14px">这个月，花得明白</h2></div><input type="month" id="month" style="width:150px"></div><div class="card hero"><div class="eyebrow">本月支出</div><div class="amount" id="spent">¥0.00</div><div class="bar"><i id="progress"></i></div><div class="row sub"><span id="budgetText"></span><span id="remain"></span></div></div><div class="row"><h2>分类支出</h2><button class="btn secondary smallbtn" data-go="settings">设置预算</button></div><div class="card" id="cats"></div><div class="row"><h2>最近流水</h2><button class="btn secondary smallbtn" data-go="records">查看全部</button></div><div class="card" id="recent"></div></section>
 <section class="page" id="records"><div class="row"><h2>本月流水</h2><button class="btn secondary smallbtn" id="add2">＋ 记一笔</button></div><p class="help">月份跟随总览；点击流水可修改或删除。</p><div class="card" id="list"></div></section>
-<section class="page" id="import"><h2>导入支付账单</h2><div class="notice"><b>关于自动识别</b><br>iPhone 不允许本应用直接读取微信或支付宝记录，也不能后台实时监听。请导出账单并选择 CSV；应用会在本机识别支出、按关键词分类并去重。导入前可预览，分类可修改。</div><div class="card" style="margin-top:12px"><h3>选择账单 CSV</h3><p class="help">支持常见微信支付、支付宝 CSV（UTF-8 或 GB18030）。先在“文件”中解压 ZIP；加密压缩包需先用导出时提供的密码解压。暂不支持 PDF、Excel 或截图。账单格式可能变化，请核对预览及原账单。</p><input id="csv" type="file" accept=".csv,text/csv"><div id="preview" class="help"></div><button class="btn wide hidden" id="importConfirm">确认导入</button></div>
-<div class="card"><h3>从哪里导出？</h3><p class="help">微信：我 → 服务 → 钱包 → 账单 → 常见问题/更多 → 下载账单。支付宝：我的 → 账单 → 右上角更多 → 下载账单或开具交易流水证明。入口可能随版本变化；选择可供个人对账的 CSV，保存并解压到“文件”。</p><p class="help">仅导入标为“支出”的有效交易；收入、中性交易、关闭及全额退款会跳过。部分退款、重复交易和分类请自行核对。账单不上传服务器。</p></div></section>
+<section class="page" id="import"><h2>导入支付账单</h2><div class="notice"><b>关于自动识别</b><br>iPhone 不允许本应用直接读取微信或支付宝记录，也不能后台实时监听。请导出账单并选择 XLSX 或 CSV；应用会在本机识别支出、按关键词分类并去重。导入前可预览，分类可修改。</div><div class="card" style="margin-top:12px"><h3>选择账单 · XLSX / CSV</h3><p class="help">微信支付可直接选择 .xlsx，无需转换。也支持微信、支付宝 CSV（UTF-8 或 GB18030）。先在“文件”中解压 ZIP；加密压缩包需先用导出时提供的密码解压。暂不支持 PDF、旧版 XLS 或截图。账单格式可能变化，请核对预览及原账单。</p><input id="csv" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.csv,text/csv"><div id="preview" class="help"></div><button class="btn wide hidden" id="importConfirm">确认导入</button></div>
+<div class="card"><h3>从哪里导出？</h3><p class="help">微信：我 → 服务 → 钱包 → 账单 → 常见问题/更多 → 下载账单。支付宝：我的 → 账单 → 右上角更多 → 下载账单或开具交易流水证明。入口可能随版本变化；选择可供个人对账的 XLSX 或 CSV，保存并解压到“文件”。</p><p class="help">仅导入标为“支出”的有效交易；收入、中性交易、关闭及全额退款会跳过。部分退款、重复交易和分类请自行核对。账单不上传服务器。</p></div></section>
 <section class="page" id="settings"><h2>预算与数据</h2><div class="card"><h3>每月预算</h3><label for="totalBudget">生活费总预算（元）</label><input id="totalBudget" inputmode="decimal" type="number" min="0" step="0.01"><p class="help">默认 ¥1500。分类预算可选；留空表示未设置，不会改变总预算。</p><div id="budgetFields"></div><button class="btn wide" id="saveBudget">保存预算</button></div>
 <div class="card"><h3>备份与恢复</h3><p class="help">数据只保存在当前设备和当前网页的本地存储。清除浏览器数据、删除主屏幕应用或更换网址/设备可能丢失；请定期导出备份并妥善保管。备份包含完整流水。</p><button class="btn secondary wide" id="backup">导出 JSON 备份</button><label for="restore">从备份恢复（将替换当前数据）</label><input type="file" id="restore" accept=".json,application/json"></div><div class="card"><h3>离线使用</h3><p class="help">通过 HTTPS 首次打开并加入 iPhone 主屏幕后，等待资源缓存完成，之后可离线使用。Safari 与主屏幕应用可能各自存储数据，请固定从同一入口使用。私密浏览不适合长期保存。</p><div id="offlineState" class="sub">正在检查离线状态…</div></div></section>
 </main><nav class="nav"><button class="on" data-go="overview">◉ 总览</button><button data-go="records">≡ 流水</button><button data-go="import">⇩ 导入</button><button data-go="settings">⚙ 设置</button></nav>
@@ -52,11 +52,83 @@ function openEdit(id){editing=id||null;let r=db.records.find(x=>x.id===id);$('#f
 $('#form').onsubmit=e=>{e.preventDefault();let amount=Number($('#value').value),description=$('#description').value.trim();if(!description||/^(我|买|充|交|付|支付|消费|买了|中午|早上|晚上|下午)$/.test(description)||amount<=0||!Number.isFinite(amount))return;let r=db.records.find(x=>x.id===editing);if(r){Object.assign(r,{date:$('#date').value,amount,description,category:$('#category').value,note:$('#note').value.trim()})}else db.records.push({id:'manual-'+Date.now()+'-'+Math.random(),date:$('#date').value,amount,description,category:$('#category').value,note:$('#note').value.trim(),source:'手动'});save();$('#editor').close();selected=$('#date').value.slice(0,7);$('#month').value=selected;render()};$('#deleteRecord').onclick=()=>{if(confirm('删除这笔流水？')){db.records=db.records.filter(r=>r.id!==editing);save();$('#editor').close();render()}};
 function classify(s){s=s.toLowerCase();let rules=[['Token 订阅',/openai|chatgpt|claude|anthropic|token|gpt|gemini|cursor|api订阅/],['QQ音乐会员',/qq音乐|qq music|绿钻/],['话费',/话费|中国移动|中国联通|中国电信|手机充值/],['水电费',/水费|电费|燃气费|水电|国家电网/],['饮料',/奶茶|咖啡|瑞幸|星巴克|蜜雪|茶百道|喜茶|饮料|coco|霸王茶姬/],['饭钱',/早餐|午餐|晚餐|早饭|夜宵|餐饮|餐厅|外卖|美团|饿了么|饭|食堂|面馆|烧烤|火锅|肯德基|麦当劳/],['交通',/地铁|公交|打车|滴滴|高德打车|铁路|12306|交通/],['住房',/房租|物业|住宿/],['医疗',/医院|药店|医疗|医药/],['娱乐',/游戏|电影|电影院|娱乐|视频会员|bilibili|爱奇艺|腾讯视频/],['购物',/淘宝|京东|拼多多|超市|购物/]];return (rules.find(x=>x[1].test(s))||['其他'])[0]}
 function parseCSV(text){const delimiter=text.split(/\r?\n/).some(line=>/交易时间|付款时间/.test(line)&&line.includes('金额')&&line.includes(','))?',':'\t';let rows=[],row=[],cell='',q=false;for(let i=0;i<text.length;i++){let c=text[i];if(q){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')q=false;else cell+=c}else if(c==='"')q=true;else if(c===delimiter){row.push(cell);cell=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}else cell+=c}if(q)throw Error('CSV 引号不完整');if(cell||row.length){row.push(cell);rows.push(row)}return rows}
-function parseBill(text){let rows=parseCSV(text.replace(/^\uFEFF/,'')),ix=rows.findIndex(r=>r.some(x=>/交易时间|付款时间/.test(x))&&r.some(x=>/金额/.test(x))&&r.some(x=>/收.?支/.test(x)));if(ix<0)throw Error('未找到交易时间、金额和收/支表头。请确认是原始 CSV。');let heads=rows[ix].map(x=>x.trim()),find=(...patterns)=>heads.findIndex(h=>patterns.some(p=>p.test(h))),ti=find(/交易时间/,/付款时间/),ai=find(/金额/),di=find(/收.?支/),ni=find(/交易对方/,/商户名称/),pi=find(/商品说明/,/^商品$/, /商品名称/),si=find(/交易状态/,/当前状态/),oi=find(/交易订单号/,/交易单号/,/订单号/);let source=heads.some(h=>/交易分类/.test(h))?'支付宝':'微信/其他',out=[],skip=0,partial=0;
+function parseBill(text){let rows=Array.isArray(text)?text:parseCSV(text.replace(/^\uFEFF/,'')),ix=rows.findIndex(r=>r.some(x=>/交易时间|付款时间/.test(x))&&r.some(x=>/金额/.test(x))&&r.some(x=>/收.?支/.test(x)));if(ix<0)throw Error('未找到交易时间、金额和收/支表头。请确认是原始 XLSX 或 CSV。');let heads=rows[ix].map(x=>x.trim()),find=(...patterns)=>heads.findIndex(h=>patterns.some(p=>p.test(h))),ti=find(/交易时间/,/付款时间/),ai=find(/金额/),di=find(/收.?支/),ni=find(/交易对方/,/商户名称/),pi=find(/商品说明/,/^商品$/, /商品名称/),si=find(/交易状态/,/当前状态/),oi=find(/交易订单号/,/交易单号/,/订单号/);let source=heads.some(h=>/交易分类/.test(h))?'支付宝':'微信/其他',out=[],skip=0,partial=0;
 for(let row of rows.slice(ix+1)){let get=i=>i>=0?String(row[i]||'').trim().replace(/^`/,''):'';let direction=get(di),status=get(si),rawdate=get(ti),m=rawdate.match(/(\d{4})[-\/年](\d{1,2})[-\/月](\d{1,2})/),amount=Number(get(ai).replace(/[¥￥,\s元]/g,''));if(direction!=='支出'||/关闭|撤销|取消|失败|全额退款|已全额退款|退款成功|处理中|等待|未支付/.test(status)||/^已退款/.test(status)||!m||!Number.isFinite(amount)||amount<=0){skip++;continue}let date=m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');if(new Date(date+'T00:00:00Z').toJSON()?.slice(0,10)!==date){skip++;continue}if(/部分.*退/.test(status))partial++;let desc=[get(ni),get(pi)].filter(x=>x&&x!=='/').join(' · ')||'未命名交易',order=get(oi).replace(/^[-/]+$/,''),fingerprint=order?source+':'+order:source+':'+rawdate+'|'+amount+'|'+desc;out.push({id:'import-'+fingerprint,date,amount,description:desc,category:classify(desc+' '+get(heads.indexOf('交易分类'))),note:status,source})}return {out,skip,partial,source}}
-async function decode(file){let bytes=await file.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch(e){return new TextDecoder('gb18030').decode(bytes)}} $('#csv').onchange=async e=>{pending=[];$('#importConfirm').classList.add('hidden');$('#preview').textContent='';let f=e.target.files[0];if(!f)return;try{let result=parseBill(await decode(f)),seen=new Set(db.records.map(r=>r.id)),duplicate=0;for(let r of result.out){if(seen.has(r.id)){duplicate++;continue}seen.add(r.id);pending.push(r)}let counts=cats.map(c=>[c,pending.filter(r=>r.category===c).length]).filter(x=>x[1]);
+async function readWorkbook(file){
+ if(file.size>12*1024*1024)throw Error('文件过大，请分月导出。')
+ const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer)
+ const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true)
+ const utf=new TextDecoder(),files=new Map()
+ let end=bytes.length-22
+ while(end>=Math.max(0,bytes.length-65557)&&u32(end)!==0x06054b50)end--
+ if(end<0||u32(end)!==0x06054b50)throw Error('请选择解压后的原始 .xlsx 文件。')
+ let pos=u32(end+16),budget=32*1024*1024
+ for(let i=0;i<u16(end+10);i++){
+  if(u32(pos)!==0x02014b50)throw Error('工作簿目录损坏')
+  const name=utf.decode(bytes.subarray(pos+46,pos+46+u16(pos+28)))
+  files.set(name,pos)
+  pos+=46+u16(pos+28)+u16(pos+30)+u16(pos+32)
+ }
+ async function xml(name){
+  const p=files.get(name)
+  if(p===undefined)return null
+  const offset=u32(p+42),method=u16(p+10)
+  if((u16(p+8)&1)||![0,8].includes(method))throw Error('请使用未加密的 XLSX 工作簿。')
+  const start=offset+30+u16(offset+26)+u16(offset+28)
+  let stream=file.slice(start,start+u32(p+20)).stream()
+  if(method===8){
+   try{stream=stream.pipeThrough(new DecompressionStream('deflate-raw'))}
+   catch{throw Error('浏览器无法解压工作簿，请升级系统或导入 CSV。')}
+  }
+  const reader=stream.getReader(),decoder=new TextDecoder()
+  let str=''
+  for(;;){
+   const {done,value}=await reader.read()
+   if(done)break
+   budget-=value.length
+   if(budget<0){reader.cancel();throw Error('工作簿内容过大，请分月导出。')}
+   str+=decoder.decode(value,{stream:true})
+  }
+  str+=decoder.decode()
+  if(/<!DOCTYPE/i.test(str))throw Error('不支持该 XML 格式')
+  const doc=new DOMParser().parseFromString(str,'application/xml')
+  if(doc.querySelector('parsererror'))throw Error('工作簿内容损坏')
+  return doc
+ }
+ const all=(node,tag)=>Array.from(node?.getElementsByTagNameNS('*',tag)||[])
+ const rich=node=>all(node,'t').map(t=>t.textContent).join('')
+ const shared=all(await xml('xl/sharedStrings.xml'),'si').map(rich)
+ const epoch=/^(1|true)$/.test(all(await xml('xl/workbook.xml'),'workbookPr')[0]?.getAttribute('date1904'))?24107:25569
+ for(const name of files.keys()){
+  if(!/^xl\/worksheets\/sheet\d+\.xml$/i.test(name))continue
+  const rows=[]
+  let time=-1
+  for(const row of all(await xml(name),'row')){
+   const values=[]
+   for(const cell of all(row,'c')){
+    const ref=cell.getAttribute('r')?.match(/^[A-Z]+/)?.[0]
+    const i=ref?Array.from(ref).reduce((n,x)=>26*n+x.charCodeAt(0)-64,0)-1:values.length
+    if(i>100)continue
+    const type=cell.getAttribute('t'),raw=all(cell,'v')[0]?.textContent||''
+    let v=type==='s'?shared[Number(raw)]||'':type==='inlineStr'?rich(cell):raw
+    if(i===time&&Number(v)>20000&&Number(v)<90000)
+     v=new Date(Math.round((Number(v)-epoch)*86400)*1000).toISOString().slice(0,19).replace('T',' ')
+    values[i]=v.trim()
+   }
+   if(time<0){
+    if(!values.some(x=>/金额/.test(x))||!values.some(x=>/收.?支/.test(x)))continue
+    time=values.findIndex(x=>/交易时间|付款时间/.test(x))
+    if(time<0)continue
+   }
+   if(values.length)rows.push(Array.from(values,x=>x||''))
+  }
+  if(rows.length)return parseBill(rows)
+ }
+ throw Error('未找到微信交易明细，请选择微信导出的原始 XLSX。')
+}
+async function decode(file){let bytes=await file.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch(e){return new TextDecoder('gb18030').decode(bytes)}} $('#csv').onchange=async e=>{pending=[];$('#importConfirm').classList.add('hidden');$('#preview').textContent='';let f=e.target.files[0];if(!f)return;try{e.target.disabled=true;$('#preview').textContent='正在本机解析…';let result=/\.xlsx$/i.test(f.name)?await readWorkbook(f):parseBill(await decode(f)),seen=new Set(db.records.map(r=>r.id)),duplicate=0;for(let r of result.out){if(seen.has(r.id)){duplicate++;continue}seen.add(r.id);pending.push(r)}let counts=cats.map(c=>[c,pending.filter(r=>r.category===c).length]).filter(x=>x[1]);
 $('#preview').innerHTML='<p><b>预览：'+esc(result.source)+'</b><br>可导入 '+pending.length+' 笔；重复 '+duplicate+' 笔；跳过 '+result.skip+' 行。'+(result.partial?'其中 '+result.partial+' 笔可能部分退款，按原金额计入，请核对。':'')+'</p><p>'+counts.map(x=>esc(x[0])+' '+x[1]+'笔').join(' · ')+'</p>';
-$('#preview').innerHTML+=pending.slice(0,10).map(r=>'<div class="line">'+esc(r.date)+' · '+esc(r.description)+'<br>'+money(r.amount)+' · '+esc(r.category)+'</div>').join('')+(pending.length>10?'<p>仅显示前 10 笔</p>':'');$('#importConfirm').classList.toggle('hidden',!pending.length)}catch(err){$('#preview').textContent='无法识别：'+err.message}};
+$('#preview').innerHTML+=pending.slice(0,10).map(r=>'<div class="line">'+esc(r.date)+' · '+esc(r.description)+'<br>'+money(r.amount)+' · '+esc(r.category)+'</div>').join('')+(pending.length>10?'<p>仅显示前 10 笔</p>':'');$('#importConfirm').classList.toggle('hidden',!pending.length)}catch(err){$('#preview').textContent='无法识别：'+err.message}finally{e.target.disabled=false;e.target.value=''}};
 $('#importConfirm').onclick=()=>{const ids=new Set(db.records.map(r=>r.id));pending=pending.filter(r=>!ids.has(r.id));db.records=db.records.concat(pending);save();let n=pending.length;if(n){selected=pending.map(r=>r.date).sort().pop().slice(0,7);$('#month').value=selected;}pending=[];$('#csv').value='';$('#importConfirm').classList.add('hidden');$('#preview').textContent='已导入 '+n+' 笔。当前月份 '+selected+'，请在流水中核对分类与退款。';render()};
 $('#backup').onclick=()=>{let blob=new Blob([JSON.stringify({version:1,budget:db.budget,limits:db.limits,records:db.records},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='小账本备份-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('#restore').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(d.version!==1||!Array.isArray(d.records)||!Number.isFinite(Number(d.budget))||!d.limits||typeof d.limits!=='object'||Object.values(d.limits).some(v=>!Number.isFinite(v)||v<0)||new Set(d.records.map(r=>r.id)).size!==d.records.length||d.records.some(r=>!r.id||!r.date||!r.description||!cats.includes(r.category)||!Number.isFinite(Number(r.amount))||Number(r.amount)<=0))throw Error('备份格式无效');if(confirm('恢复 '+d.records.length+' 笔流水并替换当前所有数据？建议先导出当前备份。')){db={budget:Number(d.budget),limits:d.limits,records:d.records};save();render();alert('恢复完成')}}catch(err){alert('恢复失败：'+err.message)}e.target.value=''};
