@@ -18,7 +18,7 @@ textarea{width:100%;font:inherit;padding:12px;border:1px solid #aac7bb;border-ra
 #receipt button,#finish{margin-top:12px}
 header .row{gap:5px;flex-wrap:wrap}#mic{background:#d2efb7}
 @media(max-width:360px){header{padding-inline:10px}header .smallbtn{font-size:14px}}
-</style></head><body><header><div class="row"><div><small>POCKET</small><h1>小账本</h1></div><button class="btn secondary smallbtn" id="mic">🎙 语音记账</button><button class="btn secondary smallbtn" id="add">＋ 记一笔</button></div></header><main>
+#finish:disabled{opacity:.55}#commit{padding-inline:5px;touch-action:manipulation}#speech .buttons:last-child{position:sticky;bottom:0;background:white;padding-block:6px}</style></head><body><header><div class="row"><div><small>POCKET</small><h1>小账本</h1></div><button class="btn secondary smallbtn" id="mic">🎙 语音记账</button><button class="btn secondary smallbtn" id="add">＋ 记一笔</button></div></header><main>
 <div id="receipt" class="card hero hidden" role="status"><div id="details"></div><button id="undo" class="btn wide">撤销本次记账</button></div>
 <dialog id="speech"><div class="row"><h3>语音记账</h3><button id="exitVoice" class="btn secondary" autofocus>关闭</button></div>
 <p id="hint" role="status"></p>
@@ -29,7 +29,7 @@ header .row{gap:5px;flex-wrap:wrap}#mic{background:#d2efb7}
 <label><input type="checkbox" id="auto" checked> 说完自动保存，可撤销</label>
 <div id="draft"></div>
 
-<div class="buttons"><button id="dismiss" class="btn secondary">取消</button><button class="btn" id="commit">确认记账</button></div></dialog>
+<div class="buttons"><button id="dismiss" class="btn secondary">取消</button><button class="btn" type="button" id="commit">确认记账</button></div></dialog>
 <section class="page on" id="overview"><details class="card help" id="install"><summary>将小账本添加到 iPhone 主屏幕</summary>在 Safari 点分享 → 添加到主屏幕 → 添加。首次从主屏幕联网打开，去设置确认离线资源已准备，再开始记账。两个入口的数据可能独立。</details><div class="row"><div><div class="eyebrow">收支概览</div><h2 style="margin:4px 0 14px">这个月，花得明白</h2></div><input type="month" id="month" style="width:150px"></div><div class="card hero"><div class="eyebrow">本月支出</div><div class="amount" id="spent">¥0.00</div><div class="bar"><i id="progress"></i></div><div class="row sub"><span id="budgetText"></span><span id="remain"></span></div></div><div class="row"><h2>分类支出</h2><button class="btn secondary smallbtn" data-go="settings">设置预算</button></div><div class="card" id="cats"></div><div class="row"><h2>最近流水</h2><button class="btn secondary smallbtn" data-go="records">查看全部</button></div><div class="card" id="recent"></div></section>
 <section class="page" id="records"><div class="row"><h2>本月流水</h2><button class="btn secondary smallbtn" id="add2">＋ 记一笔</button></div><p class="help">月份跟随总览；点击流水可修改或删除。</p><div class="card" id="list"></div></section>
 <section class="page" id="import"><h2>导入支付账单</h2><div class="notice"><b>关于自动识别</b><br>iPhone 不允许本应用直接读取微信或支付宝记录，也不能后台实时监听。请导出账单并选择 XLSX 或 CSV；应用会在本机识别支出、按关键词分类并去重。导入前可预览，分类可修改。</div><div class="card" style="margin-top:12px"><h3>选择账单 · XLSX / CSV</h3><p class="help">微信支付可直接选择 .xlsx，无需转换。也支持微信、支付宝 CSV（UTF-8 或 GB18030）。先在“文件”中解压 ZIP；加密压缩包需先用导出时提供的密码解压。暂不支持 PDF、旧版 XLS 或截图。账单格式可能变化，请核对预览及原账单。</p><input id="csv" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.csv,text/csv"><div id="preview" class="help"></div><button class="btn wide hidden" id="importConfirm">确认导入</button></div>
@@ -182,19 +182,38 @@ const dialog=$('#speech'),words=$('#words'),hint=$('#hint'),auto=$('#auto')
 let active=null,batch=[]
 function preview(){
  const rows=voiceBill(words.value)
- $('#draft').textContent=rows.map(r=>r.date+' · '+r.description+' · '+r.category+' '+money(r.amount)).join('\n')||(words.value?'未能完整识别。请按“午饭15元，奶茶10元”修改，或手动记账。':'')
- $('#commit').disabled=!!active||!rows.length
+ $('#draft').textContent=rows.map(r=>r.date+' · '+r.description+' · '+r.category+' '+money(r.amount)).join('\n')||(words.value?'未识别出完整账单。请改成“午饭15元，奶茶10元”，或点下方按钮补填一笔。':'')
+ $('#commit').textContent=rows.length?'确认记账（'+rows.length+'笔）':words.value.trim()?'补填一笔':'确认记账'
  return rows
 }
 function submitVoice(){
- if(active||!dialog.open)return
+ if(!dialog.open)return
+ // Detach the recognizer before it can overwrite the reviewed transcript.
+ stopVoice()
  const rows=preview()
- if(!rows.length)return
- const entries=rows.map(r=>({...r,id:'voice-'+crypto.randomUUID()}))
+ if(!rows.length){
+  const transcript=words.value.trim()
+  if(!transcript){
+   hint.textContent='请先输入消费内容，例如“午饭15元”。'
+   words.focus()
+   return
+  }
+  dialog.close()
+  openEdit(null)
+  $('#description').value=transcript.slice(0,200)
+  $('#category').value=classify(transcript)
+  $('#formTitle').textContent='补填一笔 · 请核对日期和金额'
+  $('#value').focus()
+  return
+ }
+ const entries=rows.map(r=>({...r,id:'voice-'+Date.now()+'-'+Math.random()}))
  db.records.push(...entries)
- save()
+ try{save()}catch{
+  hint.textContent='未保存，原文已保留。请检查存储空间后重试。'
+  return
+ }
  batch=entries
- selected=entries.at(-1).date.slice(0,7)
+ selected=entries[entries.length-1].date.slice(0,7)
  $('#month').value=selected
  dialog.close()
  $('#details').textContent='已记 '+entries.length+' 笔 · '+money(entries.reduce((n,r)=>n+r.amount,0))+'\n'+$('#draft').textContent
@@ -212,7 +231,7 @@ function stopVoice(){
  const old=active
  active=null
  clearTimeout(voiceTimer)
- $('#finish').classList.add('hidden')
+ $('#finish').disabled=true;$('#finish').textContent='已停止'
  try{old?.abort?.()}catch{}
  preview()
 }
@@ -258,7 +277,7 @@ $('#mic').onclick=()=>{
    try{rec.stop()}catch{complete()}
   }
   hint.textContent='正在连接麦克风… 也可以直接用键盘听写。'
-  $('#finish').classList.remove('hidden')
+  $('#finish').disabled=false;$('#finish').textContent='结束说话'
   arm(7000,timeout)
   rec.onstart=()=>{
    if(active!==rec||ending||words.value)return
