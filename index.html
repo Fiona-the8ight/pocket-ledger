@@ -29,6 +29,18 @@ header .row{gap:5px;flex-wrap:wrap}#mic{background:#d2efb7}
 #review select{margin:6px 0}#review .row{flex-wrap:wrap}
 .nav button{min-height:46px}
 #list .record .meta{overflow-wrap:anywhere}
+#plans button,.hero button{min-height:44px}
+#plans .row{flex-wrap:wrap}#plans .card,#syncCard,#syncPreview{overflow-wrap:anywhere}
+#plans .buttons{flex-wrap:wrap;margin-top:10px}#plans .buttons button{padding-inline:8px}
+#plans summary{padding:10px 0}#plans .meta{margin-top:6px}
+#flowSummary{padding-top:14px;border-top:1px solid #bdd8c7;margin-top:14px}
+#flowSummary strong{font-size:19px;display:block;margin-top:4px;overflow-wrap:anywhere}
+.income{color:#167050}#planLink{margin-bottom:10px}
+#syncPreview{white-space:pre-line}#syncCard button{margin-top:10px}
+#flowButtons{display:flex;gap:8px;margin:6px 0 12px}
+#flowButtons button{flex:1}
+.nav button{font-size:14px;min-width:0}
+@media(max-width:360px){.nav button{font-size:13px}}
 </style></head><body><header><div class="row"><div><small>POCKET</small><h1>小账本</h1></div><button class="btn secondary smallbtn" id="mic">🎙 语音记账</button><button class="btn secondary smallbtn" id="add">＋ 记一笔</button></div></header><main>
 <div id="receipt" class="card hero hidden" role="status"><div id="details"></div><button id="undo" class="btn wide">撤销本次记账</button></div>
 <dialog id="speech"><div class="row"><h3>语音记账</h3><button id="exitVoice" class="btn secondary" autofocus>关闭</button></div>
@@ -36,27 +48,45 @@ header .row{gap:5px;flex-wrap:wrap}#mic{background:#d2efb7}
 <div class="buttons"><button id="finish" class="btn">结束说话</button><button id="keyboard" class="btn secondary">键盘听写</button></div>
 <label for="words">消费内容 · 可用键盘麦克风听写</label>
 <textarea id="words" rows="4" placeholder="昨天吃饭花了二十五，今天买奶茶花了十二"></textarea>
-<p class="help">每笔说清用途和金额。语音识别可能联网，由系统或浏览器处理。小账本不保存录音。</p>
+<p class="help">收入请单独说，例如“收到工资5000元”。支出请说清用途和金额。语音识别可能联网，由系统或浏览器处理。小账本不保存录音。</p>
 <label><input type="checkbox" id="auto" checked> 说完自动保存，可撤销</label>
 <div id="draft"></div>
 
 <div class="buttons"><button id="dismiss" class="btn secondary">取消</button><button class="btn" type="button" id="commit">确认记账</button></div></dialog>
-<section class="page on" id="overview"><details class="card help" id="install"><summary>将小账本添加到 iPhone 主屏幕</summary>在 Safari 点分享 → 添加到主屏幕 → 添加。首次从主屏幕联网打开，去设置确认离线资源已准备，再开始记账。两个入口的数据可能独立。</details><div class="row"><div><div class="eyebrow">收支概览</div><h2 style="margin:4px 0 14px">这个月，花得明白</h2></div><input type="month" id="month" style="width:150px"></div><div class="card hero"><div class="eyebrow">本月支出</div><div class="amount" id="spent">¥0.00</div><div class="bar"><i id="progress"></i></div><div class="row sub"><span id="budgetText"></span><span id="remain"></span></div></div><div class="row"><h2>分类支出</h2><button class="btn secondary smallbtn" data-go="settings">设置预算</button></div><div class="card" id="cats"></div><div class="row"><h2>最近流水</h2><button class="btn secondary smallbtn" data-go="records">查看全部</button></div><div class="card" id="recent"></div></section>
-<section class="page" id="records"><div class="row"><h2>支出流水</h2><button class="btn secondary smallbtn" id="add2">＋ 记一笔</button></div><input type="search" id="query" aria-label="搜索流水" placeholder="搜索商户、用途或备注">
+<section class="page on" id="overview"><details class="card help" id="install"><summary>将小账本添加到 iPhone 主屏幕</summary>在 Safari 点分享 → 添加到主屏幕 → 添加。首次从主屏幕联网打开，去设置确认离线资源已准备，再开始记账。两个入口的数据可能独立。</details><div class="row"><div><div class="eyebrow">收支概览</div><h2 style="margin:4px 0 14px">这个月，花得明白</h2></div><input type="month" id="month" style="width:150px"></div><div class="card hero"><div class="eyebrow">当月支出</div><div class="amount" id="spent">¥0.00</div><div class="bar"><i id="progress"></i></div><div class="row sub"><span id="budgetText"></span><span id="remain"></span></div>
+<div id="flowSummary" class="pair"><div>本月收入<strong id="earned" class="income"></strong></div><div>本月结余<strong id="net"></strong></div></div></div>
+<div id="flowButtons"><button class="btn secondary" id="addIncome">＋ 记收入</button><button class="btn secondary" data-go="plans" id="planLinkBtn">订阅与储蓄</button></div>
+<button class="btn wide" data-go="plans" id="planLink" hidden></button><div class="row"><h2>分类支出</h2><button class="btn secondary smallbtn" data-go="settings">设置预算</button></div><div class="card" id="cats"></div><div class="row"><h2>最近流水</h2><button class="btn secondary smallbtn" data-go="records">查看全部</button></div><div class="card" id="recent"></div></section>
+<section class="page" id="records"><div class="row"><h2>收支流水</h2><button class="btn secondary smallbtn" id="add2">＋ 记一笔</button></div><select id="flowFilter" aria-label="收支类型"><option value="">全部收支</option><option value="expense">只看支出</option><option value="income">只看收入</option></select><input type="search" id="query" aria-label="搜索流水" placeholder="搜索商户、用途或备注">
 <div class="pair"><select id="period" aria-label="月份范围"><option value="">所选月份</option><option value="all">全部月份</option></select><select id="filterCat"  aria-label="按分类筛选流水"><option value="">全部分类</option></select>
 </div><div class="pair">
-<select id="origin" aria-label="记账来源"><option value="">全部来源</option><option>手动</option><option>语音</option><option>微信/其他</option><option>支付宝</option></select>
+<select id="origin" aria-label="记账来源"><option value="">全部来源</option><option>手动</option><option>语音</option><option>订阅</option><option>微信/其他</option><option>支付宝</option></select>
 <select id="orderBy" aria-label="排序"><option value="">日期从新到旧</option><option value="max">金额从高到低</option><option value="min">金额从低到高</option></select></div>
 <div class="row"><button id="clearFilters" class="btn secondary smallbtn">重置</button><button id="exportCsv" class="btn secondary smallbtn">导出筛选结果 CSV</button></div>
-<div class="row"><p id="filterTotal" aria-live="polite"></p><button class="btn secondary smallbtn" data-go="overview">返回总览</button></div><div class="card" id="list"></div></section>
+<div class="row"><p id="filterTotal" style="line-height:1.7" aria-live="polite"></p><button class="btn secondary smallbtn" data-go="overview">返回总览</button></div><div class="card" id="list"></div></section>
 <section class="page" id="reports">
 <div class="row"><h2>支出分析</h2><input type="month" id="reportMonth" aria-label="分析月份" style="width:150px"></div>
-<div class="card hero"><div class="eyebrow" id="reportLabel"></div><div class="amount" id="reportAmount"></div><div id="comparison"></div><p class="help" id="daily"></p></div>
+<div class="card hero"><div class="eyebrow" id="reportLabel"></div><div class="amount" id="reportAmount"></div><div id="comparison"></div><p id="reportNet"></p><p class="help" id="daily"></p></div>
 <div class="card"><h3>近六个月</h3><div class="sub">点月份查看流水 · 无记录按零显示</div><div id="trend"></div></div>
 <div class="card"><h3>分类支出排行</h3><div id="ranking"></div></div></section>
-<section class="page" id="import"><h2>导入支付账单</h2><div class="notice"><b>关于自动识别</b><br>iPhone 不允许本应用直接读取微信或支付宝记录，也不能后台实时监听。请导出账单并选择 XLSX 或 CSV；应用会在本机识别支出、按关键词分类并去重。导入前可预览，分类可修改。</div><div class="card" style="margin-top:12px"><h3>选择账单 · XLSX / CSV</h3><p class="help">微信支付可直接选择 .xlsx，无需转换。也支持微信、支付宝 CSV（UTF-8 或 GB18030）。先在“文件”中解压 ZIP；加密压缩包需先用导出时提供的密码解压。暂不支持 PDF、旧版 XLS 或截图。账单格式可能变化，请核对预览及原账单。</p><input id="csv" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.csv,text/csv"><div id="preview" class="help"></div><div id="review"></div><button class="btn wide hidden" id="importConfirm">确认导入</button></div>
-<div class="card"><h3>从哪里导出？</h3><p class="help">微信：我 → 服务 → 钱包 → 账单 → 常见问题/更多 → 下载账单。支付宝：我的 → 账单 → 右上角更多 → 下载账单或开具交易流水证明。入口可能随版本变化；选择可供个人对账的 XLSX 或 CSV，保存并解压到“文件”。</p><p class="help">仅导入标为“支出”的有效交易；收入、中性交易、关闭及全额退款会跳过。部分退款、重复交易和分类请自行核对。账单不上传服务器。</p></div></section>
-<section class="page" id="settings"><h2>分类、预算与数据</h2>
+<section class="page" id="import"><h2>导入支付账单</h2><div class="notice"><b>关于自动识别</b><br>iPhone 不允许本应用直接读取微信或支付宝记录，也不能后台实时监听。请导出账单并选择 XLSX 或 CSV；应用会在本机识别支出、按关键词分类并去重。导入前可预览，分类可修改。</div><div class="card" style="margin-top:12px"><h3>选择账单 · XLSX / CSV</h3><p class="help">微信支付可直接选择 .xlsx，无需转换。也支持微信、支付宝 CSV（UTF-8 或 GB18030）。先在“文件”中解压 ZIP；加密压缩包需先用导出时提供的密码解压。暂不支持 PDF、旧版 XLS 或截图。账单格式可能变化，请核对预览及原账单。</p><label><input style="width:20px;vertical-align:middle" id="includeIncome" type="checkbox"> 同时识别收入（请核对转账与退款）</label><input id="csv" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.csv,text/csv"><div id="preview" class="help"></div><div id="review"></div><button class="btn wide hidden" id="importConfirm">确认导入</button></div>
+<div class="card"><h3>从哪里导出？</h3><p class="help">微信：我 → 服务 → 钱包 → 账单 → 常见问题/更多 → 下载账单。支付宝：我的 → 账单 → 右上角更多 → 下载账单或开具交易流水证明。入口可能随版本变化；选择可供个人对账的 XLSX 或 CSV，保存并解压到“文件”。</p><p class="help">默认仅导入支出，可选同时识别收入。中性交易、关闭及全额退款会跳过。部分退款、重复交易和分类请自行核对。账单不上传服务器。</p></div></section>
+<section class="page" id="plans">
+<h2>订阅与储蓄</h2>
+<div class="card"><div class="row"><b>周期性订阅</b><button class="btn secondary" id="newPlan">＋ 新增订阅</button></div>
+<p class="help">打开账本时检查到期项目。确认已扣款才记支出，已导入的扣款请跳过本期。不会自动扣钱。</p><div id="subs"></div></div>
+<div class="card"><div class="row"><b>储蓄目标</b><button class="btn secondary" id="newGoal">＋ 新增目标</button></div>
+<p class="help">记录为目标预留的钱，存入和取出不改变收支或预算。</p><div id="goals"></div></div>
+<dialog id="planModal"><form id="planForm"><h3 id="planTitle"></h3>
+<label for="planName">名称</label><input id="planName" maxlength="50" required>
+<label for="planAmount" id="amountLabel">金额</label><input type="number" min="0.01" max="999999999" step="0.01" inputmode="decimal" id="planAmount" required>
+<label for="planDate" id="dateLabel"></label><input id="planDate" type="date" min="1900-01-01" max="9998-12-31">
+<div id="cycleBox"><label for="cycle">周期</label><select id="cycle"><option value="1">每月</option><option value="3">每季度</option><option value="12">每年</option><option value="7">每周</option></select>
+<label for="planCat">支出分类</label><select id="planCat"></select></div>
+<div class="buttons"><button class="btn secondary" type="button" id="planCancel">取消</button><button class="btn" id="planSave">保存</button></div></form></dialog>
+<dialog id="depositModal"><form id="depositForm"><h3 id="depositLabel"></h3><label for="depositAmount">金额（元）</label><input type="number" min="0.01" max="999999999" step="0.01" inputmode="decimal" id="depositAmount" required>
+<div class="buttons"><button class="btn secondary" type="button" id="depositCancel">取消</button><button class="btn">确认</button></div></form></dialog></section>
+<section class="page" id="settings"><h2>分类、预算与数据</h2><button class="btn secondary wide" style="margin-bottom:12px" id="syncShortcut">多手机同步 · iCloud 云盘 ↓</button>
 <div class="card">
 <div class="row"><h3>分类管理</h3><button id="newCat" class="btn">＋ 新增分类</button></div>
 <p class="help">改名会同步更新所有月份的流水和预算。语音和导入会优先匹配自定义名称。</p>
@@ -74,9 +104,16 @@ header .row{gap:5px;flex-wrap:wrap}#mic{background:#d2efb7}
 <div class="help" id="catError" role="alert"></div>
 <div class="buttons"><button id="catCancel" type="button" class="btn secondary">取消</button><button class="btn" id="catSave">保存</button></div></form></dialog>
 <div class="card"><h3>每月预算</h3><label for="totalBudget">生活费总预算（元）</label><input id="totalBudget" inputmode="decimal" type="number" min="0" step="0.01"><p class="help">默认 ¥1500。分类预算可选；留空表示未设置，不会改变总预算。</p><div id="budgetFields"></div><button class="btn wide" id="saveBudget">保存预算</button></div>
+<div id="syncCard" class="card"><h3>多手机同步 · 共享文件</h3>
+<p class="help">① 在手机 A 输入同步口令，导出加密文件并保存到 iCloud 云盘。<br>② 手机 B 输入相同口令，选择文件并核对合并。<br>③ 如果两边都有修改，把 B 合并后的新文件传回 A。每次换机前先合并最新文件。</p>
+<label for="secret">同步口令（至少 10 个字符，忘记无法找回）</label><input id="secret" type="password" autocomplete="off">
+<button id="sendSync" class="btn wide">导出加密同步文件</button>
+<label for="receiveSync">选择另一部手机的同步文件</label><input id="receiveSync" type="file" accept=".json,application/json">
+<p id="syncStatus" role="status" class="help"></p>
+<dialog id="syncModal"><h3>核对合并</h3><p id="syncPreview"></p><p class="help">同一条记录以最近修改为准，删除也会同步。分类与预算按最近修改的一整套设置合并，另保留流水和订阅引用的分类。请确保手机时间准确。建议先备份。</p><div class="buttons"><button id="syncCancel" class="btn secondary">取消</button><button id="syncAccept" class="btn">确认合并</button></div></dialog></div>
 <div class="card"><h3>备份与恢复</h3><p class="help">数据只保存在当前设备和当前网页的本地存储。清除浏览器数据、删除主屏幕应用或更换网址/设备可能丢失；请定期导出备份并妥善保管。备份包含完整流水。</p><button class="btn secondary wide" id="backup">导出 JSON 备份</button><label for="restore">从备份恢复（将替换当前数据）</label><input type="file" id="restore" accept=".json,application/json"></div><div class="card"><h3>离线使用</h3><p class="help">通过 HTTPS 首次打开并加入 iPhone 主屏幕后，等待资源缓存完成，之后可离线使用。Safari 与主屏幕应用可能各自存储数据，请固定从同一入口使用。私密浏览不适合长期保存。</p><div id="offlineState" class="sub">正在检查离线状态…</div></div></section>
-</main><nav class="nav"><button class="on" data-go="overview">◉ 总览</button><button data-go="records">≡ 流水</button><button data-go="reports">▥ 分析</button><button data-go="import">⇩ 导入</button><button data-go="settings">⚙ 设置</button></nav>
-<dialog id="editor"><form id="form"><h3 id="formTitle">记一笔支出</h3><label for="date">日期</label><input id="date" type="date" required><label for="value">金额（元）</label><input id="value" inputmode="decimal" type="number" min="0.01" step="0.01" required><label for="description">用途 / 商户</label><input id="description" maxlength="200" placeholder="例如：午饭" required><label for="category">分类</label><select id="category"></select><label for="note">备注（可选）</label><input id="note" maxlength="300"><div class="buttons"><button type="button" class="btn secondary" id="cancel">取消</button><button type="submit" class="btn">保存</button></div><button type="button" class="btn danger wide hidden" id="deleteRecord" style="margin-top:10px">删除这笔流水</button></form></dialog><script>
+</main><nav class="nav"><button class="on" data-go="overview">总览</button><button data-go="records">流水</button><button data-go="reports">分析</button><button data-go="plans">计划</button><button data-go="import">导入</button><button data-go="settings">设置</button></nav>
+<dialog id="editor"><form id="form"><h3 id="formTitle">记一笔支出</h3><label for="kind">收支类型</label><select id="kind"><option value="expense">支出</option><option value="income">收入</option></select><label for="date">日期</label><input id="date" type="date" required><label for="value">金额（元）</label><input id="value" inputmode="decimal" type="number" min="0.01" step="0.01" required><label for="description">用途 / 商户</label><input id="description" maxlength="200" placeholder="例如：午饭" required><label for="category">分类</label><select id="category"></select><select id="incomeCat" aria-label="收入分类" hidden></select><label for="note">备注（可选）</label><input id="note" maxlength="300"><div class="buttons"><button type="button" class="btn secondary" id="cancel">取消</button><button type="submit" class="btn">保存</button></div><button type="button" class="btn danger wide hidden" id="deleteRecord" style="margin-top:10px">删除这笔流水</button></form></dialog><script>
 const $=s=>document.querySelector(s), defaults=['话费','水电费','Token 订阅','QQ音乐会员','饭钱','饮料','娱乐','交通','学习','购物','住房','医疗','其他']; const key='pocket-ledger-v1'; let db; try{db=JSON.parse(localStorage.getItem(key))}catch(e){} if(!db||!Array.isArray(db.records))db={budget:1500,limits:{},records:[]}; db.limits=db.limits||{}; let editing=null, pending=[]
 // Older backups used position to identify the built-in rules.
 function readRules(data,names){
@@ -95,9 +132,17 @@ function validNames(names){
  names.every(n=>typeof n==='string'&&n===n.trim()&&n.length<=20&&canonical(n)&&!(n in Object.prototype)&&n!=='全部分类'&&!/[\x00-\x1f]/.test(n))&&
  new Set(names.map(canonical)).size===names.length
 }
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); const money=n=>'¥'+Number(n||0).toFixed(2); let saved=JSON.stringify(db);
-function save(){
-  try{const next=JSON.stringify(db);localStorage.setItem(key,next);saved=next}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); const money=n=>'¥'+Number(n||0).toFixed(2); const incomeCats=['工资','生活费','奖金','兼职','奖学金','红包','其他收入']
+const income=r=>r.kind==='income'
+const incomeType=s=>incomeCats.find(n=>s.includes(n))||'其他收入'
+const uid=()=>Date.now()+'-'+Math.random().toString(36).slice(2)
+for(const name of incomeCats)$('#incomeCat').add(new Option(name,name))
+db.settingsAt??=db.categories||db.budget!==1500||Object.keys(db.limits).length?1:0
+db.categories=cats
+for(const k of ['plans','goals','moves','deleted'])db[k]??=[]
+let saved=JSON.stringify(db);
+function save(track=true){
+  try{if(track)stampChanges(JSON.parse(saved),db);const next=JSON.stringify(db);localStorage.setItem(key,next);saved=next}
   catch(err){db=JSON.parse(saved);alert('未保存，请检查可用空间和浏览器存储权限。');throw err}
 } const today=()=>{let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}; let selected=today().slice(0,7); $('#month').value=selected;
 const filterCat=$('#filterCat')
@@ -112,11 +157,10 @@ function editCategory(i){
 }
 function syncCategories(){
  const selectedIndex=filterCat.selectedIndex
- filterCat.replaceChildren(new Option('全部分类',''))
  $('#category').replaceChildren()
  $('#catNames').replaceChildren()
  cats.forEach((name,i)=>{
-  for(const el of [filterCat,$('#category')])el.add(new Option(name,name))
+  $('#category').add(new Option(name,name))
   const row=document.createElement('div')
   row.className='row line'
   const label=document.createElement('b'),button=document.createElement('button')
@@ -131,7 +175,8 @@ function syncCategories(){
   row.append(label,button,remove)
   $('#catNames').append(row)
  })
- filterCat.selectedIndex=selectedIndex>0&&selectedIndex<=cats.length?selectedIndex:0
+ setFilterOptions()
+ filterCat.selectedIndex=selectedIndex>0&&selectedIndex<filterCat.options.length?selectedIndex:0
  if(pending.length){
   pending=[]
   $('#review').replaceChildren();$('#preview').textContent='分类已变化，请重新选择账单核对预览。'
@@ -143,11 +188,12 @@ let removing=''
 function askRemove(name){
  if(cats.length===1){alert('请先新增一个分类，账本至少需要一个分类。');return}
  removing=name
- const items=db.records.filter(r=>r.category===name)
- const needsTarget=items.length>0||name===fallbackCategory()
+ const items=db.records.filter(r=>!income(r)&&r.category===name)
+ const linked=db.plans.filter(p=>p.category===name).length
+ const needsTarget=items.length>0||name===fallbackCategory()||linked>0
  $('#removeTitle').textContent='删除「'+name+'」？'
  $('#removeInfo').textContent=items.length?'所有月份共 '+items.length+' 笔，合计 '+money(items.reduce((sum,r)=>sum+Number(r.amount),0))+'。这些账单会全部转入所选分类，金额和日期不变。':'该分类没有账单。'
- $('#removeNote').textContent=(name===fallbackCategory()?'以后无法识别的消费也会归入所选分类。':'')+
+ $('#removeNote').textContent=(linked?linked+' 个订阅也将转入新分类。':'')+(name===fallbackCategory()?'以后无法识别的消费也会归入所选分类。':'')+
  '原分类预算'+(db.limits[name]?'（'+money(db.limits[name])+'）':'')+'将移除，总预算和其他分类预算不变。此操作无法直接撤销。'
  moveTo.replaceChildren(new Option('请选择转入分类',''))
  for(const n of cats)if(n!==name)moveTo.add(new Option(n,n))
@@ -163,11 +209,12 @@ $('#removeForm').onsubmit=e=>{
  e.preventDefault()
  const old=removing,target=moveTo.value
  if(!removeModal.open||!cats.includes(old)||cats.length<2||target===old)return
- if((old===fallbackCategory()||db.records.some(r=>r.category===old))&&!cats.includes(target))return
+ if((old===fallbackCategory()||db.plans.some(p=>p.category===old)||db.records.some(r=>!income(r)&&r.category===old))&&!cats.includes(target))return
  const drafts=new Map(Array.from(document.querySelectorAll('[data-budget]'),el=>[el.dataset.budget,el.value]))
  const total=$('#totalBudget').value,filter=filterCat.value
  let moved=0
- for(const record of db.records)if(record.category===old){record.category=target;moved++}
+ for(const plan of db.plans)if(plan.category===old)plan.category=target
+ for(const record of db.records)if(!income(record)&&record.category===old){record.category=target;moved++}
  delete db.limits[old]
  db.categories=cats.filter(n=>n!==old)
  db.categoryRules=db.categoryRules.map((n,i)=>n!==old?n:defaults[i]==='其他'?target:null)
@@ -199,7 +246,7 @@ $('#catForm').onsubmit=e=>{
  const total=$('#totalBudget').value
  if(old){
   db.categoryRules=db.categoryRules.map(n=>n===old?name:n)
-  for(const record of db.records)if(record.category===old)record.category=name
+  for(const record of [...db.records,...db.plans])if(!income(record)&&record.category===old)record.category=name
   if(Object.hasOwn(db.limits,old)){
    db.limits[name]=db.limits[old]
    delete db.limits[old]
@@ -225,21 +272,33 @@ function matching(rows,category,query,source,order){
  return items.sort((a,b)=>(order==='max'?cents(b)-cents(a):order==='min'?cents(a)-cents(b):0)||b.date.localeCompare(a.date))
 }
 function filtered(){
- return matching($('#period').value==='all'?db.records:records(),filterCat.value,$('#query').value,$('#origin').value,$('#orderBy').value)
+ const kind=$('#flowFilter').value
+ const rows=$('#period').value==='all'?db.records:records()
+ return matching(rows.filter(r=>!kind||(kind==='income')===income(r)),filterCat.value,$('#query').value,$('#origin').value,$('#orderBy').value)
 }
 function renderList(){
  const all=$('#period').value==='all'
  const items=filtered()
- $('#filterTotal').textContent=(all?'全部月份':selected)+' · '+items.length+' 笔 · '+money(sumMoney(items))
- $('#list').innerHTML=items.length?recordHTML(items):'<div class="empty">暂无匹配的支出，试试重置筛选</div>'
+ const paid=sumMoney(items.filter(r=>!income(r))),received=sumMoney(items.filter(income))
+ $('#filterTotal').textContent=(all?'全部月份':selected)+' · '+items.length+' 笔 · '+(items.some(income)?'收入 '+money(received)+' / 支出 '+money(paid):money(paid))
+ $('#list').innerHTML=items.length?recordHTML(items):'<div class="empty">暂无匹配的流水，试试重置筛选</div>'
  $('#list').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openEdit(b.dataset.id))
  $('#exportCsv').disabled=!items.length
 }
 function resetFilters(category=''){
  for(const id of ['#query','#period','#origin','#orderBy'])$(id).value=''
+ $('#flowFilter').value=category?'expense':''
+ setFilterOptions()
  filterCat.value=category
  renderList()
 }
+function setFilterOptions(){
+ const kind=$('#flowFilter').value
+ const names=kind==='income'?incomeCats:kind==='expense'?cats:[...new Set([...cats,...incomeCats])]
+ filterCat.replaceChildren(new Option('全部分类',''))
+ for(const name of names)filterCat.add(new Option(name,name))
+}
+$('#flowFilter').onchange=()=>{setFilterOptions();renderList()}
 $('#clearFilters').onclick=()=>resetFilters()
 $('#query').oninput=renderList
 for(const el of [filterCat,$('#period'),$('#origin'),$('#orderBy')])el.onchange=renderList
@@ -249,14 +308,14 @@ function reportCsv(items){
   if(/^\s*[=+\-@＝＋－＠]|^[\r\n\t]/.test(s))s="'"+s
   return '"'+s.replace(/"/g,'""')+'"'
  }
- return '\uFEFF'+[['日期','用途','分类','支出金额（元）','来源','备注'],...items.map(r=>[r.date,r.description,r.category,Number(r.amount).toFixed(2),r.source||'手动',r.note])].map(row=>row.map(quote).join(',')).join('\r\n')
+ return '\uFEFF'+[['日期','用途','分类','类型','金额（元）','来源','备注'],...items.map(r=>[r.date,r.description,r.category,income(r)?"收入":"支出",Number(r.amount).toFixed(2),r.source||'手动',r.note])].map(row=>row.map(quote).join(',')).join('\r\n')
 }
 $('#exportCsv').onclick=()=>{
  const items=filtered()
  if(!items.length)return
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([reportCsv(items)],{type:'text/csv;charset=utf-8'}))
- a.download='支出明细-'+($('#period').value==='all'?'全部月份':selected)+'.csv'
+ a.download='收支明细-'+($('#period').value==='all'?'全部月份':selected)+'.csv'
  a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
@@ -275,11 +334,13 @@ function pickMonth(value){
 }
 function renderReport(){
  $('#reportMonth').value=selected
- const stats=monthStats(db.records,selected),now=stats[5],prev=stats[4]
- const rs=records(),peak=Math.max(1,...stats.map(x=>x.total))
+ const stats=monthStats(db.records.filter(r=>!income(r)),selected),now=stats[5],prev=stats[4]
+ const rs=records().filter(r=>!income(r)),peak=Math.max(1,...stats.map(x=>x.total))
  const delta= Math.round((now.total-prev.total)*100)/100
  $('#reportLabel').textContent=selected+' · '+now.count+' 笔支出'
  $('#reportAmount').textContent=money(now.total)
+ const earned=sumMoney(records().filter(income))
+ $('#reportNet').textContent='收入 '+money(earned)+' · 结余 '+money(earned-now.total)
  $('#comparison').textContent=prev.count?'上月全月 '+money(prev.total)+' · '+(delta===0?'持平':(delta>0?'多支出 ':'少支出 ')+money(Math.abs(delta))):'上月无支出记录'
  const days=new Set(rs.map(r=>r.date)).size
  $('#daily').textContent=days?'消费 '+days+' 天 · 笔均 '+money(now.total/now.count)+' · 最高单笔 '+money(rs.reduce((v,r)=>Math.max(v,r.amount),0)):'暂无消费记录'
@@ -296,19 +357,37 @@ $('#reportMonth').onchange=e=>pickMonth(e.target.value)
 function go(id,category=''){
  if(id==='records')resetFilters(category)
  if(id==='reports')renderReport()
+ if(id==='plans')renderPlans()
 document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x.dataset.go===id));window.scrollTo(0,0)} document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-function records(){return db.records.filter(r=>String(r.date).slice(0,7)===selected).sort((a,b)=>String(b.date).localeCompare(String(a.date)))} function recordHTML(rs){return rs.length?rs.map(r=>'<button class="record line row" data-id="'+esc(r.id)+'"><div><b>'+esc(r.description)+'</b><div class="meta">'+esc(r.date)+' · '+esc(r.category)+' · '+esc(r.source||'手动')+'</div></div><span class="money">'+money(r.amount)+' ›</span></button>').join(''):'<div class="empty">还没有流水，记一笔或导入账单吧</div>'}
-function render(){let rs=records(),total=sumMoney(rs),budget=Number(db.budget)||0;$('#spent').textContent=money(total);$('#budgetText').textContent='总预算 '+money(budget);$('#remain').textContent=(total>budget?'超出 ':'剩余 ')+money(Math.abs(budget-total));$('#progress').style.width=(budget?Math.min(100,total/budget*100):(total?100:0))+'%';$('#recent').innerHTML=recordHTML(rs.slice(0,5));renderList();if($('#reports').classList.contains('on'))renderReport();
+function records(){return db.records.filter(r=>String(r.date).slice(0,7)===selected).sort((a,b)=>String(b.date).localeCompare(String(a.date)))} function recordHTML(rs){return rs.length?rs.map(r=>'<button class="record line row" data-id="'+esc(r.id)+'"><div><b>'+esc(r.description)+'</b><div class="meta">'+esc(r.date)+' · '+esc(r.category)+' · '+esc(r.source||'手动')+'</div></div><span class="money '+(income(r)?'income':'')+'">'+(income(r)?'+':'')+money(r.amount)+' ›</span></button>').join(''):'<div class="empty">还没有流水，记一笔或导入账单吧</div>'}
+function render(){
+ const all=records(),earned=sumMoney(all.filter(income))
+ const rs=all.filter(r=>!income(r)),total=sumMoney(rs)
+ $('#earned').textContent=money(earned)
+ $('#net').textContent=money(earned-total)
+ renderPlans()
+ let budget=Number(db.budget)||0;$('#spent').textContent=money(total);$('#budgetText').textContent='总预算 '+money(budget);$('#remain').textContent=(total>budget?'超出 ':'剩余 ')+money(Math.abs(budget-total));$('#progress').style.width=(budget?Math.min(100,total/budget*100):(total?100:0))+'%';$('#recent').innerHTML=recordHTML(all.slice(0,5));renderList();if($('#reports').classList.contains('on'))renderReport();
 $('#cats').innerHTML=cats.map(c=>{let n=sumMoney(rs.filter(r=>r.category===c)),lim=Number(db.limits[c])||0;if(!n&&!lim)return '';return '<button class="record line" data-cat="'+esc(c)+'"><div class="row"><b>'+esc(c)+'</b><span class="money">'+money(n)+(lim?' / '+money(lim):'')+' ›</span></div><div class="bar"><i style="width:'+(lim?Math.min(100,n/lim*100):(total?Math.min(100,n/total*100):0))+'%"></i></div><span class="meta">'+(lim?(n>lim?'超预算 '+money(n-lim):'剩余 '+money(lim-n)):'占总支出 '+(total?(n/total*100).toFixed(0):0)+'%')+'</span></button>'}).join('')||'<div class="empty">有支出后会自动汇总到这里</div>';document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>go('records',b.dataset.cat));$('#recent').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openEdit(b.dataset.id));$('#totalBudget').value=db.budget;$('#budgetFields').innerHTML=cats.map(c=>'<div class="budgetrow"><span>'+esc(c)+'</span><input aria-label="'+esc(c)+'预算" inputmode="decimal" type="number" min="0" step="0.01" data-budget="'+esc(c)+'" value="'+esc(db.limits[c]??'')+'" placeholder="未设置"></div>').join('')}
 $('#month').onchange=e=>pickMonth(e.target.value);$('#saveBudget').onclick=()=>{let b=Number($('#totalBudget').value);if($('#totalBudget').value===''||!Number.isFinite(b)||b<0){alert('请输入有效的总预算');return}let limits={};for(let el of document.querySelectorAll('[data-budget]')){if(el.value!==''){let n=Number(el.value);if(!Number.isFinite(n)||n<0){alert('分类预算需为非负数');return}limits[el.dataset.budget]=n}}db.budget=b;db.limits=limits;save();render();alert('预算已保存')};
-function openEdit(id){editing=id||null;let r=db.records.find(x=>x.id===id);$('#formTitle').textContent=r?'修改流水':'记一笔支出';$('#date').value=r?r.date:today();$('#value').value=r?r.amount:'';$('#description').value=r?r.description:'';$('#category').value=r?r.category:fallbackCategory();$('#note').value=r?r.note||'':'';$('#deleteRecord').classList.toggle('hidden',!r);$('#editor').showModal()} $('#add').onclick=$('#add2').onclick=()=>{openEdit(null);if($('#records').classList.contains('on')&&filterCat.value)$('#category').value=filterCat.value};$('#cancel').onclick=()=>$('#editor').close();
-$('#form').onsubmit=e=>{e.preventDefault();let amount=Number($('#value').value),description=$('#description').value.trim();if(!description||amount<=0||!Number.isFinite(amount))return;let r=db.records.find(x=>x.id===editing);if(r){Object.assign(r,{date:$('#date').value,amount,description,category:$('#category').value,note:$('#note').value.trim()})}else db.records.push({id:'manual-'+Date.now()+'-'+Math.random(),date:$('#date').value,amount,description,category:$('#category').value,note:$('#note').value.trim(),source:'手动'});save();$('#editor').close();selected=$('#date').value.slice(0,7);$('#month').value=selected;render()};$('#deleteRecord').onclick=()=>{if(confirm('删除这笔流水？')){db.records=db.records.filter(r=>r.id!==editing);save();$('#editor').close();render()}};
+function switchKind(){
+ const yes=$('#kind').value==='income'
+ $('#category').hidden=yes
+ $('#incomeCat').hidden=!yes
+ $('#formTitle').textContent=(editing?'修改':'记一笔')+(yes?'收入':'支出')
+}
+$('#kind').onchange=switchKind
+$('#addIncome').onclick=()=>openEdit(null,true)
+function openEdit(id,asIncome=false){editing=id||null;let r=db.records.find(x=>x.id===id);$('#kind').value=(r?income(r):asIncome)?'income':'expense';switchKind();$('#incomeCat').value=r&&income(r)?r.category:'其他收入';$('#date').value=r?r.date:today();$('#value').value=r?r.amount:'';$('#description').value=r?r.description:'';$('#category').value=r&&!income(r)?r.category:fallbackCategory();$('#note').value=r?r.note||'':'';$('#deleteRecord').classList.toggle('hidden',!r);$('#editor').showModal()} $('#add').onclick=$('#add2').onclick=()=>{openEdit(null,$('#records').classList.contains('on')&&$('#flowFilter').value==='income');if($('#records').classList.contains('on')&&filterCat.value){
+ const field=$('#kind').value==='income'?$('#incomeCat'):$('#category')
+ if(Array.from(field.options).some(o=>o.value===filterCat.value))field.value=filterCat.value
+}};$('#cancel').onclick=()=>$('#editor').close();
+$('#form').onsubmit=e=>{e.preventDefault();let amount=Number($('#value').value),description=$('#description').value.trim();if(!description||amount<=0||!Number.isFinite(amount))return;let r=db.records.find(x=>x.id===editing);if(r){Object.assign(r,{date:$('#date').value,amount,description,kind:$('#kind').value,category:$('#kind').value==='income'?$('#incomeCat').value:$('#category').value,note:$('#note').value.trim()})}else db.records.push({id:'manual-'+Date.now()+'-'+Math.random(),date:$('#date').value,amount,description,kind:$('#kind').value,category:$('#kind').value==='income'?$('#incomeCat').value:$('#category').value,note:$('#note').value.trim(),source:'手动'});save();$('#editor').close();selected=$('#date').value.slice(0,7);$('#month').value=selected;render()};$('#deleteRecord').onclick=()=>{if(confirm('删除这笔流水？')){db.records=db.records.filter(r=>r.id!==editing);save();$('#editor').close();render()}};
 function classify(s){s=s.toLowerCase();let rules=[['Token 订阅',/openai|chatgpt|claude|anthropic|token|gpt|gemini|cursor|api订阅/],['QQ音乐会员',/qq音乐|qq music|绿钻/],['话费',/话费|中国移动|中国联通|中国电信|手机充值/],['水电费',/水费|电费|燃气费|水电|国家电网/],['饮料',/奶茶|咖啡|瑞幸|星巴克|蜜雪|茶百道|喜茶|饮料|coco|霸王茶姬/],['饭钱',/早餐|午餐|晚餐|早饭|夜宵|餐饮|餐厅|外卖|美团|饿了么|饭|食堂|面馆|烧烤|火锅|肯德基|麦当劳/],['交通',/地铁|公交|打车|滴滴|高德打车|铁路|12306|交通/],['住房',/房租|物业|住宿/],['医疗',/医院|药店|医疗|医药/],['学习',/学习|学费|教材|教辅|课本|书店|买书|图书|文具|网课|课程|培训费|考试费|考研|题库|打印费|自习室|教育培训/],['娱乐',/游戏|电影|电影院|娱乐|视频会员|bilibili|爱奇艺|腾讯视频/],['购物',/淘宝|京东|拼多多|超市|购物/]];const match=cats.filter(n=>db.categoryRules[defaults.indexOf(n)]!==n&&s.includes(n.toLowerCase())).sort((a,b)=>b.length-a.length)[0]
  return match||db.categoryRules[defaults.indexOf((rules.find(x=>x[1].test(s))||['其他'])[0])]||fallbackCategory()}
 function parseCSV(text){const delimiter=text.split(/\r?\n/).some(line=>/交易时间|付款时间/.test(line)&&line.includes('金额')&&line.includes(','))?',':'\t';let rows=[],row=[],cell='',q=false;for(let i=0;i<text.length;i++){let c=text[i];if(q){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')q=false;else cell+=c}else if(c==='"')q=true;else if(c===delimiter){row.push(cell);cell=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}else cell+=c}if(q)throw Error('CSV 引号不完整');if(cell||row.length){row.push(cell);rows.push(row)}return rows}
-function parseBill(text){let rows=Array.isArray(text)?text:parseCSV(text.replace(/^\uFEFF/,'')),ix=rows.findIndex(r=>r.some(x=>/交易时间|付款时间/.test(x))&&r.some(x=>/金额/.test(x))&&r.some(x=>/收.?支/.test(x)));if(ix<0)throw Error('未找到交易时间、金额和收/支表头。请确认是原始 XLSX 或 CSV。');let heads=rows[ix].map(x=>x.trim()),find=(...patterns)=>heads.findIndex(h=>patterns.some(p=>p.test(h))),ti=find(/交易时间/,/付款时间/),ai=find(/金额/),di=find(/收.?支/),ni=find(/交易对方/,/商户名称/),pi=find(/商品说明/,/^商品$/, /商品名称/),si=find(/交易状态/,/当前状态/),oi=find(/交易订单号/,/交易单号/,/订单号/);let source=heads.some(h=>/交易分类/.test(h))?'支付宝':'微信/其他',out=[],skip=0,partial=0;
-for(let row of rows.slice(ix+1)){let get=i=>i>=0?String(row[i]||'').trim().replace(/^`/,''):'';let direction=get(di),status=get(si),rawdate=get(ti),m=rawdate.match(/(\d{4})[-\/年](\d{1,2})[-\/月](\d{1,2})/),amount=Number(get(ai).replace(/[¥￥,\s元]/g,''));if(direction!=='支出'||/关闭|撤销|取消|失败|全额退款|已全额退款|退款成功|处理中|等待|未支付/.test(status)||/^已退款/.test(status)||!m||!Number.isFinite(amount)||amount<=0){skip++;continue}let date=m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');if(new Date(date+'T00:00:00Z').toJSON()?.slice(0,10)!==date){skip++;continue}if(/部分.*退/.test(status))partial++;let desc=[get(ni),get(pi)].filter(x=>x&&x!=='/').join(' · ')||'未命名交易',order=get(oi).replace(/^[-/]+$/,''),fingerprint=order?source+':'+order:source+':'+rawdate+'|'+amount+'|'+desc;out.push({id:'import-'+fingerprint,date,amount,description:desc,category:classify(desc+' '+get(heads.indexOf('交易分类'))),note:status,source})}return {out,skip,partial,source}}
-async function readWorkbook(file){
+function parseBill(text,includeIncome=false){let rows=Array.isArray(text)?text:parseCSV(text.replace(/^\uFEFF/,'')),ix=rows.findIndex(r=>r.some(x=>/交易时间|付款时间/.test(x))&&r.some(x=>/金额/.test(x))&&r.some(x=>/收.?支/.test(x)));if(ix<0)throw Error('未找到交易时间、金额和收/支表头。请确认是原始 XLSX 或 CSV。');let heads=rows[ix].map(x=>x.trim()),find=(...patterns)=>heads.findIndex(h=>patterns.some(p=>p.test(h))),ti=find(/交易时间/,/付款时间/),ai=find(/金额/),di=find(/收.?支/),ni=find(/交易对方/,/商户名称/),pi=find(/商品说明/,/^商品$/, /商品名称/),si=find(/交易状态/,/当前状态/),oi=find(/交易订单号/,/交易单号/,/订单号/);let source=heads.some(h=>/交易分类/.test(h))?'支付宝':'微信/其他',out=[],skip=0,partial=0;
+for(let row of rows.slice(ix+1)){let get=i=>i>=0?String(row[i]||'').trim().replace(/^`/,''):'';let direction=get(di),status=get(si),rawdate=get(ti),m=rawdate.match(/(\d{4})[-\/年](\d{1,2})[-\/月](\d{1,2})/),amount=Number(get(ai).replace(/[¥￥,\s元]/g,''));if((direction!=='支出'&&!(includeIncome&&direction==='收入'&&!/退/.test(status+get(pi))))||/关闭|撤销|取消|失败|全额退款|已全额退款|退款成功|处理中|等待|未支付/.test(status)||/^已退款/.test(status)||!m||!Number.isFinite(amount)||amount<=0){skip++;continue}let date=m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');if(new Date(date+'T00:00:00Z').toJSON()?.slice(0,10)!==date){skip++;continue}if(/部分.*退/.test(status))partial++;let desc=[get(ni),get(pi)].filter(x=>x&&x!=='/').join(' · ')||'未命名交易',order=get(oi).replace(/^[-/]+$/,''),fingerprint=order?source+':'+order:source+':'+rawdate+'|'+amount+'|'+desc;out.push({id:'import-'+fingerprint,date,amount,description:desc,kind:direction==='收入'?'income':'expense',category:direction==='收入'?incomeType(desc):classify(desc+' '+get(heads.indexOf('交易分类'))),note:status,source})}return {out,skip,partial,source}}
+async function readWorkbook(file,includeIncome=false){
  if(file.size>12*1024*1024)throw Error('文件过大，请分月导出。')
  const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer)
  const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true)
@@ -376,14 +455,14 @@ async function readWorkbook(file){
    }
    if(values.length)rows.push(Array.from(values,x=>x||''))
   }
-  if(rows.length)return parseBill(rows)
+  if(rows.length)return parseBill(rows,includeIncome)
  }
  throw Error('未找到微信交易明细，请选择微信导出的原始 XLSX。')
 }
 async function decode(file){let bytes=await file.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch(e){return new TextDecoder('gb18030').decode(bytes)}}
 function prepareImport(rows,existing){
  const ids=new Set(existing.map(r=>r.id)),manual=new Map(),items=[]
- const signature=r=>r.date+'|'+cents(r)
+ const signature=r=>income(r)+'|'+r.date+'|'+cents(r)
  for(const r of existing)if(!r.id.startsWith('import-'))manual.set(signature(r),r)
  for(const r of rows){
   if(ids.has(r.id))continue
@@ -394,10 +473,14 @@ function prepareImport(rows,existing){
  return items
 }
 let page=0
+function flowText(rows){
+ const out=money(sumMoney(rows.filter(r=>!income(r))))
+ return rows.some(income)?'收入 '+money(sumMoney(rows.filter(income)))+' / 支出 '+out:out
+}
 function importTotal(){
  const picked=pending.filter(x=>x.include).map(x=>x.record)
  $('#importConfirm').disabled=!picked.length
- $('#importConfirm').textContent='确认导入 '+picked.length+' 笔 · '+money(sumMoney(picked))
+ $('#importConfirm').textContent='确认导入 '+picked.length+' 笔 · '+flowText(picked)
 }
 function reviewPage(){
  const root=$('#review'),start=page*10
@@ -413,14 +496,14 @@ function reviewPage(){
  pending.slice(start,start+10).forEach(item=>{
   const r=item.record,line=document.createElement('div')
   line.className='line'
-  line.innerHTML='<label><input type="checkbox"> '+esc(r.date)+' · '+money(r.amount)+'<br>'+esc(r.description)+'</label>'+
+  line.innerHTML='<label><input type="checkbox"> '+esc(r.date)+(income(r)?' · 收入 +':' · 支出 ')+money(r.amount)+'<br>'+esc(r.description)+'</label>'+
    (item.similar?'<div class="notice">同日同额已记过「'+esc(item.similar.description)+'」，如为另一笔请勾选。</div>':'')+
    (/部分.*退/.test(r.note)?'<div class="notice">部分退款，按原金额导入，请核对。</div>':'')+
    '<select aria-label="修改导入分类"></select>'
   const box=line.querySelector('input'),sel=line.querySelector('select')
   box.checked=item.include
   box.onchange=()=>{item.include=box.checked;importTotal()}
-  for(const c of cats)sel.add(new Option(c,c))
+  for(const c of (income(r)?incomeCats:cats))sel.add(new Option(c,c))
   sel.value=r.category
   sel.onchange=()=>r.category=sel.value
   root.append(line)
@@ -434,7 +517,7 @@ $('#csv').onchange=async e=>{
  $('#importConfirm').classList.add('hidden')
  try{
   input.disabled=true;$('#preview').textContent='正在本机解析…'
-  const result=/\.xlsx$/i.test(f.name)?await readWorkbook(f):parseBill(await decode(f))
+  const result=/\.xlsx$/i.test(f.name)?await readWorkbook(f,$('#includeIncome').checked):parseBill(await decode(f),$('#includeIncome').checked)
   pending=prepareImport(result.out,db.records)
   const possible=pending.filter(x=>x.similar).length
   pending.sort((a,b)=>Number(!!b.similar)-Number(!!a.similar))
@@ -453,11 +536,320 @@ $('#importConfirm').onclick=()=>{
  pending=[]
  $('#review').replaceChildren()
  $('#importConfirm').classList.add('hidden')
- $('#preview').textContent='已导入 '+picked.length+' 笔，共 '+money(sumMoney(picked))+'。请在流水中核对。'
+ $('#preview').textContent='已导入 '+picked.length+' 笔，共 '+flowText(picked)+'。请在流水中核对。'
  pickMonth(picked.map(r=>r.date).sort().pop().slice(0,7))
 }
-$('#backup').onclick=()=>{let blob=new Blob([JSON.stringify({version:2,categoryRules:db.categoryRules,categories:cats,budget:db.budget,limits:db.limits,records:db.records},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='小账本备份-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-$('#restore').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());const names=d.categories===undefined?defaults.slice():d.categories;const categoryRules=readRules(d,names);if(!validNames(names)||![1,2].includes(d.version)||(d.version===2&&!d.categoryRules)||!Array.isArray(d.records)||!Number.isFinite(Number(d.budget))||!d.limits||typeof d.limits!=='object'||Object.values(d.limits).some(v=>!Number.isFinite(v)||v<0)||new Set(d.records.map(r=>r.id)).size!==d.records.length||d.records.some(r=>typeof r.id!=='string'||!r.id||typeof r.date!=='string'||!r.date||!r.description||!names.includes(r.category)||!Number.isFinite(Number(r.amount))||Number(r.amount)<=0))throw Error('备份格式无效');if(confirm('恢复 '+d.records.length+' 笔流水并替换当前所有数据？建议先导出当前备份。')){db={categoryRules,categories:names,budget:Number(d.budget),limits:d.limits,records:d.records};save();cats=names;filterCat.selectedIndex=0;syncCategories();$('#catStatus').textContent='';render();alert('恢复完成')}}catch(err){alert('恢复失败：'+err.message)}e.target.value=''};
+function nextCharge(date,cycle,anchor){
+ const [y,m,d]=date.split('-').map(Number)
+ if(cycle===7)return new Date(Date.UTC(y,m-1,d+7)).toISOString().slice(0,10)
+ const last=new Date(Date.UTC(y,m+cycle,0)).getUTCDate()
+ return new Date(Date.UTC(y,m-1+cycle,Math.min(anchor||d,last))).toISOString().slice(0,10)
+}
+function daysUntil(date){
+ return Math.round((Date.parse(date)-Date.parse(today()))/86400000)
+}
+function movementTotal(rows){
+ return rows.reduce((n,r)=>n+cents(r),0)/100
+}
+function actions(el,buttons){
+ const row=document.createElement('div')
+ row.className='buttons'
+ for(const [name,fn,style='secondary'] of buttons){
+  const btn=document.createElement('button')
+  btn.className='btn '+style
+  btn.textContent=name
+  btn.onclick=fn
+  row.append(btn)
+ }
+ el.append(row)
+}
+function renderPlans(){
+ const subs=$('#subs'),goals=$('#goals'),link=$('#planLink')
+ const due=db.plans.filter(p=>!p.paused&&daysUntil(p.date)<=7)
+ link.hidden=!due.length
+ link.textContent=due.length+' 项订阅已到期或将在 7 天内到期 ›'
+ subs.innerHTML=db.plans.length?'':'<div class="empty">还没有订阅，可添加会员或网课</div>'
+ goals.innerHTML=db.goals.length?'':'<div class="empty">设一个想实现的目标吧</div>'
+ for(const p of db.plans.slice().sort((a,b)=>a.date.localeCompare(b.date))){
+  const line=document.createElement('div'),days=daysUntil(p.date)
+  line.className='line'
+  const state=p.paused?'已暂停':days<0?'已过期 '+(-days)+' 天':days===0?'今天到期':days+' 天后'
+  line.innerHTML='<b>'+esc(p.name)+' · '+money(p.amount)+'</b><div class="meta">'+esc(p.category)+' · '+({1:'每月',3:'每季度',7:'每周',12:'每年'})[p.cycle]+' · '+esc(p.date)+' · '+state+'</div>'
+  if(!p.paused&&days<=0){
+   const date=p.date
+   actions(line,[['确认已扣款',()=>settle(p,date,true),''],['跳过本期',()=>settle(p,date,false)]])
+  }
+  actions(line,[['编辑',()=>editPlan(p,false)],[p.paused?'恢复':'暂停',()=>{p.paused=!p.paused;save();renderPlans()}],['删除',()=>removePlan(p,false),'danger']])
+  subs.append(line)
+ }
+ for(const g of db.goals){
+  const line=document.createElement('div')
+  line.className='line'
+  const moves=db.moves.filter(m=>m.goal===g.id).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id))
+  const total=movementTotal(moves),pct=Math.min(100,Math.max(0,total/g.amount*100))
+  const left=(cents(g)-Math.round(total*100))/100
+  const due=g.date?' · 目标日 '+esc(g.date):''
+  line.innerHTML='<b>'+esc(g.name)+'</b><p>'+money(total)+' / '+money(g.amount)+'</p><div class="bar"><i style="width:'+pct+'%"></i></div><div class="meta">'+(left<=0?'已达成':Math.floor(pct)+'% · 还差 '+money(left))+due+'</div>'
+  actions(line,[['存入',()=>moveMoney(g,1),''],['取出',()=>moveMoney(g,-1)],['编辑',()=>editPlan(g,true)],['删除',()=>removePlan(g,true),'danger']])
+  if(moves.length){
+   const logs=document.createElement('details')
+   logs.innerHTML='<summary>存取明细（'+moves.length+'）</summary>'+moves.map(m=>'<div class="line">'+esc(m.date)+(m.amount>0?' 存入 ':' 取出 ')+money(Math.abs(m.amount))+'</div>').join('')
+   line.append(logs)
+  }
+  goals.append(line)
+ }
+}
+function settle(p,date,charge){
+ if(p.paused||p.date!==date||date>today())return
+ const id='sub-'+p.id+'-'+date
+ const already=db.records.some(r=>r.id===id)
+ const similar=db.records.some(r=>!income(r)&&r.date===date&&cents(r)===cents(p))
+ if(charge&&!already){
+  if(!confirm((similar?'注意：已存在同日同额支出，请避免重复。\n':'')+'确认记录 '+date+' 的「'+p.name+'」支出 '+money(p.amount)+'？'))return
+  db.records.push({id,date,description:p.name,amount:p.amount,category:p.category,source:'订阅',note:'已确认扣款'})
+ }else if(!confirm('跳过 '+date+'，不新增支出，进入下个周期？'))return
+ p.date=nextCharge(date,p.cycle,p.anchor)
+ save();render()
+}
+function removePlan(p,goal){
+ if(!confirm('删除「'+p.name+'」'+(goal?'及其存取明细':'并停止后续提醒')+'？历史收支不会改变。'))return
+ if(goal){
+  db.goals=db.goals.filter(g=>g.id!==p.id)
+  db.moves=db.moves.filter(m=>m.goal!==p.id)
+ }else db.plans=db.plans.filter(s=>s.id!==p.id)
+ save();renderPlans()
+}
+function editPlan(old,goal){
+ const modal=$('#planModal'),date=$('#planDate'),cat=$('#planCat')
+ $('#planTitle').textContent=(old?'修改':'新增')+(goal?'储蓄目标':'周期订阅')
+ $('#amountLabel').textContent=goal?'目标金额（元）':'每期扣款（元）'
+ $('#dateLabel').textContent=goal?'目标日期（可选）':'下次扣款日期'
+ $('#planName').value=old?.name||''
+ $('#planAmount').value=old?.amount||''
+ date.required=!goal
+ date.value=old?.date??(goal?'':today())
+ $('#cycleBox').hidden=goal
+ $('#cycle').value=old?.cycle||1
+ cat.replaceChildren()
+ for(const c of cats)cat.add(new Option(c,c))
+ cat.value=old?.category||fallbackCategory()
+ $('#planForm').onsubmit=e=>{
+  e.preventDefault()
+  const name=$('#planName').value.trim()
+  if(!name){alert('请填写名称');return}
+  const entry=old||{id:uid()}
+  if(!goal)Object.assign(entry,{anchor:old?.date===date.value?old.anchor:Number(date.value.slice(-2)),category:cat.value,cycle:Number($('#cycle').value),paused:old?.paused||false})
+  Object.assign(entry,{name,date:date.value,amount:Number($('#planAmount').value)})
+  if(!old)(goal?db.goals:db.plans).push(entry)
+  save();modal.close();renderPlans()
+ }
+ modal.showModal()
+}
+function moveMoney(goal,sign){
+ const modal=$('#depositModal'),field=$('#depositAmount')
+ field.value=''
+ $('#depositLabel').textContent=(sign===1?'存入 · ':'取出 · ')+goal.name
+ $('#depositForm').onsubmit=e=>{
+  e.preventDefault()
+  const amount=Number(field.value)*sign
+  if(sign<0&&movementTotal(db.moves.filter(m=>m.goal===goal.id)) < -amount){alert('取出金额超过已存金额');return}
+  db.moves.push({id:uid(),amount,goal:goal.id,date:today()})
+  save();modal.close();renderPlans()
+ }
+ modal.showModal()
+}
+$('#newPlan').onclick=()=>editPlan(null,false)
+$('#newGoal').onclick=()=>editPlan(null,true)
+$('#planCancel').onclick=()=>$('#planModal').close()
+$('#depositCancel').onclick=()=>$('#depositModal').close()
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderPlans()})
+const collections=['records','plans','goals','moves']
+function preferences(d){
+ return {categories:d.categories,categoryRules:d.categoryRules,budget:d.budget,limits:d.limits}
+}
+function stampChanges(before,after){
+ const time=Date.now()
+ if(JSON.stringify(preferences(before))!==JSON.stringify(preferences(after)))after.settingsAt=Math.max(time,(before.settingsAt||0)+1)
+ const gone=new Map(after.deleted.map(x=>[x.group+':'+x.id,x]))
+ for(const group of collections){
+  const prior=new Map(before[group].map(x=>[x.id,x]))
+  for(const x of after[group]){
+   const old=prior.get(x.id),key=group+':'+x.id
+   if(JSON.stringify(old)!==JSON.stringify(x))x.updated=Math.max(time,(old?.updated||0)+1,(gone.get(key)?.updated||0)+1)
+   prior.delete(x.id)
+   gone.delete(key)
+  }
+  for(const x of prior.values())gone.set(group+':'+x.id,{group,id:x.id,updated:Math.max(time,(x.updated||0)+1)})
+ }
+ after.deleted=Array.from(gone.values())
+}
+function snapshot(){
+ return {...db,version:3,categories:cats}
+}
+function checked(data){
+ const fail=()=>{throw Error('账本格式无效或版本不支持')}
+ if(![1,2,3].includes(data.version))fail()
+ const categories=data.categories??defaults.slice()
+ const categoryRules=readRules(data,categories)
+ const date=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&new Date(d+'T00:00:00Z').toJSON()?.slice(0,10)===d
+ const time=t=>t===undefined||Number.isSafeInteger(t)&&t>=0
+ if(!validNames(categories)||!data.limits||Array.isArray(data.limits)||typeof data.limits!=='object'||!time(data.settingsAt))fail()
+ if([data.budget,...Object.values(data.limits)].some(v=>!Number.isFinite(v)||v<0))fail()
+ const d={categories,categoryRules,budget:data.budget,limits:data.limits,settingsAt:data.settingsAt??(data.version<3?1:0)}
+ for(const key of [...collections,'deleted']){
+  const rows=data[key]??(key==='records'||data.version===3?null:[])
+  if(!Array.isArray(rows))fail()
+  const seen=new Set()
+  for(const r of rows){
+   if(!r||typeof r.id!=='string'||!r.id||!time(r.updated))fail()
+   const id=key==='deleted'?r.group+':'+r.id:r.id
+   if(seen.has(id))fail()
+   seen.add(id)
+   if(key==='deleted'){if(!collections.includes(r.group)||!r.updated)fail();continue}
+   if(!Number.isFinite(r.amount)||!r.amount||key!=='moves'&&r.amount<0)fail()
+   if(!(key==='goals'&&r.date==='')&&!date(r.date))fail()
+   if(key==='records'&&(typeof r.description!=='string'||!r.description||!(income(r)?incomeCats:categories).includes(r.category)))fail()
+   if(['plans','goals'].includes(key)&&(typeof r.name!=='string'||!r.name))fail()
+   if(key==='plans'&&(!categories.includes(r.category)||![1,3,7,12].includes(r.cycle)||!Number.isInteger(r.anchor)||r.anchor<1||r.anchor>31))fail()
+   if(key==='moves'&&typeof r.goal!=='string')fail()
+  }
+  d[key]=rows
+ }
+ return d
+}
+function mergeBooks(local,remote){
+ const newer=(a,b)=>!a?b:!b?a:(a.updated||0)!==(b.updated||0)?((a.updated||0)>(b.updated||0)?a:b):(JSON.stringify(a)>JSON.stringify(b)?a:b)
+ const pref=(remote.settingsAt||0)>(local.settingsAt||0)||((remote.settingsAt||0)===(local.settingsAt||0)&&JSON.stringify(preferences(remote))>JSON.stringify(preferences(local)))?remote:local
+ const out={...preferences(pref),categories:pref.categories.slice(),settingsAt:pref.settingsAt||0}
+ const tomb=new Map()
+ for(const x of [...local.deleted,...remote.deleted]){
+  const key=x.group+':'+x.id
+  tomb.set(key,newer(tomb.get(key),x))
+ }
+ for(const group of collections){
+  const all=new Map()
+  for(const r of [...local[group],...remote[group]])all.set(r.id,newer(all.get(r.id),r))
+  out[group]=[]
+  for(const r of all.values()){
+   const key=group+':'+r.id
+   if(tomb.has(key)&&tomb.get(key).updated>=(r.updated||0))continue
+   tomb.delete(key)
+   if(group==='records'&&!income(r)||group==='plans'){
+    if(!out.categories.includes(r.category))out.categories.push(r.category)
+   }
+   out[group].push(r)
+  }
+ }
+ const goals=new Set(out.goals.map(g=>g.id))
+ out.moves=out.moves.filter(m=>goals.has(m.goal))
+ out.deleted=Array.from(tomb.values())
+ const changes=collections.map((group,i)=>{
+  const old=new Map(local[group].map(x=>[x.id,x]))
+  let add=0,edit=0
+  for(const x of out[group]){
+   if(!old.has(x.id))add++
+   else if(JSON.stringify(x)!==JSON.stringify(old.get(x.id)))edit++
+   old.delete(x.id)
+  }
+  return ['流水','订阅','目标','存取'][i]+'：新增 '+add+'，更新 '+edit+'，删除 '+old.size
+ })
+ const changed=JSON.stringify(preferences(local))!==JSON.stringify(preferences(out))
+ const warning=out.goals.some(g=>movementTotal(out.moves.filter(m=>m.goal===g.id))<0)
+ return {book:checked({...out,version:3}),summary:changes.join('\n')+'\n'+(changed?'分类或预算会更新，总预算为 '+money(out.budget):'分类与预算不变')+(warning?'\n注意：多端取出金额超过存款，请核对明细。':'')}
+}
+function applyBook(book){
+ const old=db
+ db=book
+ try{save(false)}catch(err){db=old;throw err}
+ cats=db.categories
+ batch=[]
+ $('#receipt').classList.add('hidden')
+ filterCat.selectedIndex=0
+ syncCategories()
+ resetFilters()
+ $('#catStatus').textContent=''
+ render()
+}
+function downloadJSON(data,name){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
+ a.download=name+'.json'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+$('#backup').onclick=()=>downloadJSON(snapshot(),'小账本备份-'+today())
+$('#restore').onchange=async e=>{
+ const f=e.target.files[0]
+ if(!f)return
+ try{
+  const book=checked(JSON.parse(await f.text()))
+  if(confirm('用备份中的 '+book.records.length+' 笔流水、'+book.plans.length+' 项订阅和 '+book.goals.length+' 个目标替换本机账本？请先备份。')){
+   applyBook(book);alert('恢复完成')
+  }
+ }catch(err){alert('恢复失败：'+err.message)}
+ finally{e.target.value=''}
+}
+function base64(bytes){
+ let str=''
+ for(let i=0;i<bytes.length;i+=8192)str+=String.fromCharCode(...bytes.subarray(i,i+8192))
+ return btoa(str)
+}
+function unbase64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function syncKey(pass,salt){
+ const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+async function seal(data,pass){
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12))
+ const key=await syncKey(pass,salt)
+ const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(data)))
+ return {format:'PocketLedger-1',salt:base64(salt),iv:base64(iv),data:base64(new Uint8Array(cipher))}
+}
+async function unseal(file,pass){
+ if(file.format!=='PocketLedger-1')throw Error('请选择加密同步文件，普通备份请使用恢复功能。')
+ try{
+  const key=await syncKey(pass,unbase64(file.salt))
+  const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:unbase64(file.iv)},key,unbase64(file.data))
+  return JSON.parse(new TextDecoder().decode(bytes))
+ }catch{throw Error('口令不匹配或文件损坏，未修改账本。')}
+}
+async function syncFile(file){
+ const pass=$('#secret').value,msg=$('#syncStatus')
+ if(pass.trim().length<10){msg.textContent='请输入至少 10 个字符的同步口令。';return}
+ if(!window.crypto?.subtle){msg.textContent='请使用 HTTPS 打开账本。';return}
+ $('#receiveSync').disabled=$('#sendSync').disabled=true
+ msg.textContent='正在处理…'
+ try{
+  if(!file){
+   const data=await seal(snapshot(),pass)
+   downloadJSON(data,'小账本同步-'+today()+'-'+Date.now())
+   msg.textContent='已生成加密文件，请在下载列表中保存到共享云盘。'
+  }else{
+   const remote=checked(await unseal(JSON.parse(await file.text()),pass))
+   const {book,summary}=mergeBooks(db,remote)
+   const before=saved
+   $('#syncPreview').textContent=summary
+   $('#syncAccept').onclick=()=>{
+    if(before!==saved){msg.textContent='账本已变化，请重新选择文件';$('#syncModal').close();return}
+    applyBook(book)
+    $('#syncModal').close()
+    msg.textContent='已合并到本机。请导出新的同步文件，供其他手机合并。'
+   }
+   msg.textContent='尚未写入，请核对预览。'
+   $('#syncModal').showModal()
+  }
+  $('#secret').value=''
+ }catch(err){msg.textContent='操作失败：'+err.message}
+ finally{$('#receiveSync').disabled=$('#sendSync').disabled=false}
+}
+$('#syncShortcut').onclick=()=>$('#syncCard').scrollIntoView({block:'start'})
+$('#sendSync').onclick=()=>syncFile()
+$('#receiveSync').onchange=e=>{
+ const file=e.target.files[0]
+ e.target.value=''
+ if(file)syncFile(file)
+}
+$('#syncCancel').onclick=()=>{$('#syncModal').close();$('#syncStatus').textContent='已取消，账本未修改。'}
 render();if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('#offlineState').textContent='离线资源已准备。首次安装后请从主屏幕打开核对。'}).catch(()=>{$('#offlineState').textContent='离线缓存未就绪，请使用 HTTPS 访问并重试。'})}else $('#offlineState').textContent='当前方式不能启用离线缓存；请使用 HTTPS 部署。';
 function numberCN(raw){
  const s=raw.replace(/[零〇一二两三四五六七八九]/g,x=>'001223456789'['零〇一二两三四五六七八九'.indexOf(x)])
@@ -473,7 +865,12 @@ function voiceBill(text){
  const result=[]
  let date=today()
  const input=text.normalize('NFKC').replace(/\s+/g,'').replace(/([块元钱])(?=(?:然后|还有|又|今天|昨天|前天))/g,'$1,')
- if(/收入|退款|退回|收到|工资|明天|上周|上月|去年|[年月日号万负减\-]|一共|总计|合计|大约|左右|差不多|不对|改成|不是|[0-9],[0-9]{3}/.test(input))return []
+ const incoming=input.match(/^(今天|昨天|前天)?(?:收到|收入|到账)?(工资|生活费|奖金|兼职|奖学金|红包|其他收入)(?:到账|收入|收到)?([0-9零〇一二两三四五六七八九十百千点.块元钱毛角分]+)[。！!]?$/)
+ if(incoming){
+  const rows=voiceBill((incoming[1]||'')+'入账'+incoming[3])
+  return rows.map(r=>({...r,kind:'income',description:incoming[2],category:incoming[2]}))
+ }
+ if(/收入|退款|退回|收到|工资|奖金|奖学金|到账|明天|上周|上月|去年|[年月日号万负减\-]|一共|总计|合计|大约|左右|差不多|不对|改成|不是|[0-9],[0-9]{3}/.test(input))return []
  for(let part of input.split(/[,、。;！!？?]+/).filter(Boolean)){
   const day=part.match(/今天|昨天|前天/g)||[]
   if(day.length>1)return []
@@ -507,7 +904,7 @@ const dialog=$('#speech'),words=$('#words'),hint=$('#hint'),auto=$('#auto')
 let active=null,batch=[]
 function preview(){
  const rows=voiceBill(words.value)
- $('#draft').textContent=rows.map(r=>r.date+' · '+r.description+' · '+r.category+' '+money(r.amount)).join('\n')||(words.value?'未识别出完整账单。请改成“午饭15元，奶茶10元”，或点下方按钮补填一笔。':'')
+ $('#draft').textContent=rows.map(r=>r.date+' · '+r.description+' · '+r.category+(income(r)?' 收入 +':' ')+money(r.amount)).join('\n')||(words.value?'未识别出完整账单。请改成“午饭15元，奶茶10元”，或点下方按钮补填一笔。':'')
  $('#commit').textContent=rows.length?'确认记账（'+rows.length+'笔）':words.value.trim()?'补填一笔':'确认记账'
  return rows
 }
@@ -541,7 +938,7 @@ function submitVoice(){
  selected=entries[entries.length-1].date.slice(0,7)
  $('#month').value=selected
  dialog.close()
- $('#details').textContent='已记 '+entries.length+' 笔 · '+money(entries.reduce((n,r)=>n+r.amount,0))+'\n'+$('#draft').textContent
+ $('#details').textContent='已记 '+entries.length+' 笔 · '+flowText(entries)+'\n'+$('#draft').textContent
  $('#receipt').classList.remove('hidden')
  render();go('overview')
 }
@@ -591,7 +988,7 @@ $('#mic').onclick=()=>{
    stopVoice()
    const rows=preview()
    hint.textContent=words.value?'请核对识别内容后确认。':fallback
-   if(final&&auto.checked&&rows.length&&rows.every(r=>r.category!==fallbackCategory()&&r.amount<1000)&&new Set(rows.map(r=>JSON.stringify(r))).size===rows.length)submitVoice()
+   if(final&&auto.checked&&rows.length&&rows.every(r=>!income(r)&&r.category!==fallbackCategory()&&r.amount<1000)&&new Set(rows.map(r=>JSON.stringify(r))).size===rows.length)submitVoice()
   }
   rec.finishNow=()=>{
    if(active!==rec)return

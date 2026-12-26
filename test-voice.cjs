@@ -15,7 +15,8 @@ function $(id){
 let rec
 const timers = new Map()
 const context = vm.createContext({
-  document:{querySelector:$,querySelectorAll:()=>[],createElement:element},
+  crypto:require("node:crypto").webcrypto,TextEncoder,TextDecoder,btoa,atob,
+  document:{addEventListener(){},querySelector:$,querySelectorAll:()=>[],createElement:element},
   window:{scrollTo(){}, SpeechRecognition:class{constructor(){rec=this} start(){} abort(){}}},
   Option:class{}, navigator:{}, localStorage:{getItem(){},setItem(){}},
   setTimeout(fn,ms){timers.set(fn,ms);return fn},
@@ -122,3 +123,37 @@ assert.equal(review[0].similar.id,'voice-1')
 const csv=reportCsv([{...history[0],description:'=1+2',note:'a,"b"'}])
 assert.ok(csv.includes("'=1+2")&&csv.includes('a,""b""'))
 console.log('reports, filtering, CSV escaping and import review passed')
+
+const {nextCharge,mergeBooks,stampChanges,checked,seal,unseal}=vm.runInContext(
+ '({nextCharge,mergeBooks,stampChanges,checked,seal,unseal})',context)
+assert.equal(nextCharge('2024-01-31',1,31),'2024-02-29')
+assert.equal(nextCharge('2024-02-29',1,31),'2024-03-31')
+assert.equal(nextCharge('2024-02-29',12,29),'2025-02-28')
+assert.equal(nextCharge('2025-12-31',7,31),'2026-01-07')
+assert.equal(nextCharge('2025-12-31',3,31),'2026-03-31')
+assert.equal(parse('今天收到工资5000元')[0].kind,'income')
+assert.equal(parseBill(sample,true).out.length,1)
+assert.equal(parseBill(sample.replace('退款,收入,10,已退款','工资,收入,10,已到账'),true).out[1].kind,'income')
+const old=checked({version:1,budget:1500,limits:{},records:[history[0]]})
+const a=structuredClone(old),b=structuredClone(old)
+a.records.push(history[1])
+b.records.push(history[2])
+a.goals.push({id:'g',name:'旅行',date:'',amount:200})
+stampChanges(old,a);stampChanges(old,b)
+const merged=mergeBooks(a,b).book
+assert.equal(merged.records.length,3)
+assert.equal(mergeBooks(merged,a).book.records.length,3)
+const edited=structuredClone(merged)
+edited.records.shift()
+stampChanges(merged,edited)
+assert.equal(mergeBooks(edited,merged).book.records.length,2)
+assert.equal(mergeBooks(merged,edited).book.records.length,2)
+console.log('billing dates, income, mixed device changes and deletes passed')
+;(async()=>{
+ const encrypted=await seal({...merged,version:3},'test-only-password')
+ assert.ok(!JSON.stringify(encrypted).includes('旅行'))
+ await assert.rejects(unseal(encrypted,'wrong-password'))
+ const restored=checked(await unseal(encrypted,'test-only-password'))
+ assert.equal(restored.goals[0].name,'旅行')
+ console.log('encrypted file round trip and wrong password passed')
+})().catch(err=>{console.error(err);process.exitCode=1})
