@@ -4,7 +4,7 @@ const js=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</scri
 const vm = require('node:vm')
 const nodes = new Map()
 const element = () => ({
-  classList: {add(){}, remove(){}, toggle(){}}, style: {}, value: '',
+  classList: {contains(){return false},add(){}, remove(){}, toggle(){}}, style: {}, value: '',
   replaceChildren(){}, add(){}, append(){}, querySelectorAll(){return []},
   showModal(){this.open=true}, close(){this.open=false}
 })
@@ -99,3 +99,26 @@ for(const final of [false,true]){
  assert.equal(timers.size,0)
 }
 console.log('manual confirmation during recognition and double tap passed')
+
+const {monthStats,matching,reportCsv,prepareImport,sumMoney}=vm.runInContext(
+  '({monthStats,matching,reportCsv,prepareImport,sumMoney})',context)
+const history=[
+ {id:'voice-1',date:'2025-12-01',category:'学习',description:'教材',note:'英语',amount:0.1,source:'语音'},
+ {id:'manual-2',date:'2026-01-03',category:'学习',description:'教材',note:'数学',amount:0.2},
+ {id:'import-A',date:'2026-01-03',category:'交通',description:'地铁',amount:5}
+]
+assert.equal(sumMoney(history.slice(0,2)),0.3)
+const timeline=monthStats(history,'2026-01')
+assert.equal(timeline.length,6)
+assert.equal(timeline[4].key,'2025-12')
+assert.equal(timeline[5].total,5.2)
+assert.equal(matching(history,'学习','教材 英语','语音','')[0].id,'voice-1')
+assert.equal(matching(history,'','','','max')[0].amount,5)
+const imported={...history[0],id:'import-new'}
+const review=prepareImport([history[2],imported,imported],history)
+assert.equal(review.length,1)
+assert.equal(review[0].include,false)
+assert.equal(review[0].similar.id,'voice-1')
+const csv=reportCsv([{...history[0],description:'=1+2',note:'a,"b"'}])
+assert.ok(csv.includes("'=1+2")&&csv.includes('a,""b""'))
+console.log('reports, filtering, CSV escaping and import review passed')
