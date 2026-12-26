@@ -1,0 +1,19 @@
+# Private statements and backups
+*.csv
+*.tsv
+*.xls*
+*.zip
+*.pdf
+*.json
+!manifest.json
+*.env*
+*.log
+backups/
+private/
+# Local assets and tooling
+/iphone.png
+/manifest.webmanifest
+node_modules/
+.DS_Store
+.vscode/
+.idea/
