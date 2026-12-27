@@ -18,7 +18,7 @@ const context = vm.createContext({
   crypto:require("node:crypto").webcrypto,TextEncoder,TextDecoder,btoa,atob,
   document:{addEventListener(){},querySelector:$,querySelectorAll:()=>[],createElement:element},
   window:{scrollTo(){}, SpeechRecognition:class{constructor(){rec=this} start(){} abort(){}}},
-  Option:class{}, navigator:{}, localStorage:{getItem(){},setItem(){}},
+  Option:class{}, navigator:{}, localStorage:{getItem(k){return this[k]},setItem(k,v){this[k]=v}},
   setTimeout(fn,ms){timers.set(fn,ms);return fn},
   clearTimeout(fn){timers.delete(fn)}
 })
